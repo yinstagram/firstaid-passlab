@@ -217,6 +217,20 @@ textarea { width:100%; background:var(--surface2); border:1px solid var(--border
 </div>
 
 <div class="card">
+  <h3 style="color:var(--green);">考試流程貼士（老師原話）</h3>
+  <div style="font-size:13px; margin-top:8px;">
+    <div style="padding:4px 0;">「肯做就過，合格率 99%」</div>
+    <div style="padding:4px 0;color:var(--amber);">包紮考試：抽 14 張卡其一，每張有 A+B 兩部分</div>
+    <div style="padding:4px 0;">考官話「有冇嘢要補充」= 想救你！把握機會修正</div>
+    <div style="padding:4px 0;">CPR 考試：考官一對一，坐喺你腳邊</div>
+    <div style="padding:4px 0;">考官講三句：①清潔公仔 ②開始 ③停止</div>
+    <div style="padding:4px 0;">包錯位（如該包八字你包人字）= 零分</div>
+    <div style="padding:4px 0;">包紮時蹲/跪低做，唔好企住包</div>
+    <div style="padding:4px 0;">伴侶（傷者扮演者）可以用身體暗示幫你</div>
+  </div>
+</div>
+
+<div class="card">
   <h3>考試資訊</h3>
   <div class="exam-info"><strong>地點：</strong>麥當勞道貳號 St John 6/7F</div>
   <div class="exam-info"><strong>時間：</strong>1900 到（建議早啲出發，可能塞車）</div>
@@ -329,6 +343,14 @@ textarea { width:100%; background:var(--surface2); border:1px solid var(--border
 <div style="padding:4px 0;">8. 熱衰竭 vs 中暑 — 症狀分別要識</div>
 <div style="padding:4px 0;">9. 休克四大類：低血容量、心原性、過敏性、梗阻性/分布性</div>
 <div style="padding:4px 0;">10. 嬰兒（&lt;1歲）心率低於 60 即 CPR</div>
+<div style="padding:4px 0;">11. 燒傷沖水 <strong>20 分鐘</strong>，唔好搽牙膏/豉油</div>
+<div style="padding:4px 0;">12. 休克第3級（失血30-40%）<strong>血壓下降</strong></div>
+<div style="padding:4px 0;">13. 矛盾性呼吸 = 肋骨骨折</div>
+<div style="padding:4px 0;">14. 失血 &gt; 500ml 就危險</div>
+<div style="padding:4px 0;">15. AED 5分鐘內用存活率七成</div>
+<div style="padding:4px 0;">16. 正常體溫 37°C / 低溫症 &lt; 35°C</div>
+<div style="padding:4px 0;">17. 噎塞：拍背5下 + 腹部衝擊5下 輪流</div>
+<div style="padding:4px 0;">18. 嬰兒噎塞：目測到先掃，用尾指</div>
 </div>
 </div>
 
@@ -508,7 +530,7 @@ const TOPICS = [
   },
   {
     id: 'bleeding', title: '出血及休克', risk: 'high',
-    content: `<strong>動脈出血：</strong>鮮紅色、噴射式（帶氧）<br><strong>靜脈出血：</strong>暗紅色、滲出<br><br><strong>止血步驟：</strong>戴手套 → 直接壓 → 三塊棉花後仍流血 → 包紮等救護車<br><br><strong>休克四大類（會考）：</strong><br>1. 低血容量性（大量失血）<br>2. 心原性（心臟問題）<br>3. 過敏性（食物/藥物/蟲咬）<br>4. 梗阻性 / 分布性<br><br>失血超過一半 → 手腳血管收縮 → 血液保護心肺腦<br><br><strong>人體血量：</strong>約 5-6 公升`,
+    content: `<strong>動脈出血：</strong>鮮紅色、噴射式（帶氧）<br><strong>靜脈出血：</strong>暗紅色、滲出<br><br><strong>止血步驟：</strong>戴手套 → 直接壓 + 抬高 60 度 → 三塊棉花後仍流血 → 包紮等救護車<br><br><strong>人體血量：</strong>約 5-6 公升<br><strong>失血 > 500ml 就危險</strong><br><br><strong>休克四大類（會考）：</strong><br>1. 低血容量性（大量失血）<br>2. 心原性（心臟問題）<br>3. 過敏性（食物/藥物/蟲咬）<br>4. 梗阻性 / 分布性<br><br><strong>休克四級（考第3級！）：</strong><br>1級：失血 &lt;15%，輕微<br>2級：失血 15-20%<br><strong style="color:#dc2626;">3級：失血 30-40%，血壓下降 ← 考試重點！</strong><br>4級：嚴重<br><br>失血超過一半 → 手腳血管收縮 → 血液保護心肺腦<br>處理：止血 → 躺下 → 抬腳 → 保暖 → 送院`,
     raw: `動脈出血-帶氧、鮮紅色\n靜脈出血-暗紅\n三塊棉花後都流血不止就包紮 等救護車\n休克四大類\n-低血容量\n-心原性休克\n-過敏性休克\n-梗阻性休克\n-分布性休克\n傷者大量流血絕對係度頸動脈，非橈動脈`,
     trap: '大量失血 → 檢查頸動脈（非橈動脈）。十分之一失血冇事，超過一半致命。',
     verify: null,
@@ -532,10 +554,10 @@ const TOPICS = [
   },
   {
     id: 'burns', title: '燒傷及燙傷', risk: 'medium',
-    content: `<strong>燒傷分三級</strong><br><br><strong>化學品燒傷：</strong>大量清水沖<br><br><strong>高壓電：</strong>保持 20 米距離！<br><br><strong>處理原則：</strong>沖水降溫（清水，唔好用冰）`,
-    raw: `燒傷、燙傷\n分三級燒傷\n高壓電：危險要保持20公尺距離\n化學品燒傷`,
-    trap: '高壓電要保持 20 米距離 — 唔好衝過去救人',
-    verify: '三級燒傷嘅具體分別需要對照課本確認',
+    content: `<strong>燒傷分三級：</strong><br>1. 紅腫無水泡<br>2. 紅腫 + 水泡<br>3. 白色/焦黑（熟咗）<br><br><strong>處理：</strong>用水冷卻 <strong>20 分鐘</strong> → 乾淨敷料 → 唔好挑水泡 → 唔好搽牙膏/豉油<br><br><strong>九法則（面積計算）：</strong><br>頭頸 9% / 每手臂 9% / 胸腹 18% / 背 18% / 每腿 18% / 會陰 1%<br><br><strong>化學品燒傷：</strong>大量清水沖<br><strong>高壓電：</strong>保持 20 米距離！<br><strong>觸電後：</strong>可能心律不齊 → 準備做 CPR`,
+    raw: `燒傷、燙傷\n分三級燒傷\n高壓電：危險要保持20公尺距離\n化學品燒傷\n沖水20分鐘\n九法則計算面積`,
+    trap: '高壓電 20 米距離！燒傷沖水 20 分鐘（唔係 5 分鐘）。唔好搽牙膏/豉油！',
+    verify: null,
     questions: [{q:'高壓電傷者，急救員應保持幾遠？',opts:['5米','10米','20米','50米'],ans:2}]
   },
   {
@@ -612,10 +634,10 @@ const TOPICS = [
   },
   {
     id: 'heat', title: '熱衰竭 vs 中暑', risk: 'high',
-    content: `<strong>熱衰竭：</strong><br>- 大量出汗<br>- 皮膚濕冷<br>- 頭暈、噁心<br>- 體溫正常或微升<br><br><strong>中暑（更危險！）：</strong><br>- 停止出汗<br>- 皮膚乾熱發紅<br>- 體溫極高（>40°C）<br>- 可能昏迷<br>- 需要即刻降溫`,
-    raw: `體溫調節 中暑處理\n考試會問熱衰竭同中暑分別 症狀要睇清楚`,
-    trap: '熱衰竭：出汗+皮膚濕冷。中暑：唔出汗+皮膚乾熱。考試一定問分別！',
-    verify: '具體溫度標準需要對照課本確認',
+    content: `<strong>正常體溫：37°C</strong><br><br><strong>熱衰竭（較輕）：</strong><br>- 大量出汗<br>- 皮膚<strong>濕、冷、蒼白</strong><br>- 頭暈、噁心<br>- 體溫正常或微升<br><br><strong>中暑（嚴重！）：</strong><br>- 停止出汗<br>- 皮膚<strong>紅、乾、熱</strong><br>- 體溫 &gt;40°C，內臟受損<br>- 可能昏迷<br>- 目標降溫到 35°C<br><br><strong>低溫症：</strong>體溫 &lt;35°C<br>- 26-28°C 以下會死<br>- 回暖要慢慢嚟（唔好直接沖熱水）<br>- 暖水袋放大腿內側<br>- 唔好飲酒（血管擴張散熱更快）`,
+    raw: `體溫調節 中暑處理\n考試會問熱衰竭同中暑分別 症狀要睇清楚\n正常37°C 低溫症<35°C`,
+    trap: '熱衰竭：濕冷蒼白。中暑：紅乾熱。低溫回暖唔好沖熱水！唔好飲酒！',
+    verify: null,
     questions: [{q:'中暑同熱衰竭最大分別？',opts:['有冇出汗','有冇頭暈','有冇嘔吐','有冇腹痛'],ans:0}]
   },
   {
@@ -1056,6 +1078,58 @@ function renderCPR() {
   <button class="btn btn-primary" onclick="startCPRSequence()">開始排序練習</button>
   <div id="cpr-seq-area"></div>
 
+  <h2>AED 自動體外除顫器</h2>
+  <div class="card">
+    <div style="font-size:13px;">
+      <div style="padding:4px 0;"><strong>5 分鐘內使用，存活率可達七成！</strong></div>
+      <div style="padding:4px 0;">作用：電擊令不規則心跳重置回正常</div>
+      <div style="padding:4px 0;">成人貼片：右鎖骨下方 + 左腰部（對角）</div>
+      <div style="padding:4px 0;">兒童用兒童貼片</div>
+      <div style="padding:4px 0;">機器會自動分析是否需要電擊</div>
+      <div style="padding:4px 0;">HKFOS App 可搵附近 AED 位置</div>
+      <div style="padding:4px 0;color:var(--text2);">呼出氧氣 16%，身體用 5% → 人工呼吸仍然有效</div>
+    </div>
+  </div>
+
+  <h2>噎塞處理</h2>
+  <div class="card">
+    <h3>成人/兒童（有意識）</h3>
+    <div style="font-size:13px;">
+      <div style="padding:4px 0;">1. 鼓勵咳嗽</div>
+      <div style="padding:4px 0;">2. <strong>拍背 5 下</strong>（掌根，兩肩胛骨之間）</div>
+      <div style="padding:4px 0;">3. <strong>腹部衝擊 (Heimlich) 5 下</strong>（握拳，拇指對肚臍以上，向上向內抽）</div>
+      <div style="padding:4px 0;">4. 輪流做直到排出</div>
+      <div style="padding:4px 0;">5. 無意識 → 放平 → 做 CPR</div>
+    </div>
+    <h3 style="margin-top:12px;">嬰兒噎塞</h3>
+    <div style="font-size:13px;">
+      <div style="padding:4px 0;">1. 面朝下放前臂 → 拍背 5 下</div>
+      <div style="padding:4px 0;">2. 翻轉面朝上 → 胸部按壓 5 下（兩手指，乳線中間）</div>
+      <div style="padding:4px 0;">3. <strong>睇到異物先掃出</strong>（唔好盲目伸手）</div>
+      <div style="padding:4px 0;">4. 掃異物用尾指</div>
+    </div>
+    <h3 style="margin-top:12px;">自救</h3>
+    <div style="font-size:13px;">
+      <div style="padding:4px 0;">用椅背/桌角頂住腹部自己壓</div>
+    </div>
+    <div class="trap-box" style="margin-top:8px;">考試四條：①嬰兒氣道擺下 ②心跳&lt;60即CPR ③目測到先掃 ④停止：異物出/昏迷→CPR</div>
+  </div>
+
+  <h2>CPR 考試流程</h2>
+  <div class="card">
+    <div style="font-size:13px;">
+      <div style="padding:4px 0;">考官坐喺你腳邊，一對一</div>
+      <div style="padding:4px 0;"><strong>三句指令：</strong></div>
+      <div style="padding:4px 0;">1. 「清潔公仔」</div>
+      <div style="padding:4px 0;">2. 「開始」</div>
+      <div style="padding:4px 0;">3. 「停止」</div>
+      <div style="padding:4px 0;margin-top:8px;"><strong>按壓位置搵法：</strong>沿肋骨摸到凹位（劍突），摸到第一個骨粒再加一隻手指上去</div>
+      <div style="padding:4px 0;"><strong>手勢：</strong>雙掌根十指緊扣，手指翹起唔好壓肋骨，用上身力量</div>
+      <div style="padding:4px 0;"><strong>節奏：</strong>18 秒完成 30 下按壓</div>
+      <div style="padding:4px 0;"><strong>做 5 個循環</strong>先打電話/找 AED</div>
+    </div>
+  </div>
+
   <h2>停止 CPR 條件</h2>
   <div class="card">
     <div style="font-size:13px;">
@@ -1201,6 +1275,36 @@ const EXTRA_QUESTIONS = [
   {q:'內出血嘅特徵？',opts:['鮮紅色血','7孔流血','皮膚出疹','發燒'],ans:1,topicId:'bleeding',topicTitle:'出血'},
   {q:'壓傷超過幾耐會有毒素風險？',opts:['10分鐘','30分鐘','1小時','2小時'],ans:1,topicId:'wounds',topicTitle:'傷口護理'},
   {q:'過敏性休克可能由咩引起？',opts:['運動','食物/藥物/蟲咬','睡眠不足','壓力'],ans:1,topicId:'bleeding',topicTitle:'休克'},
+  // === NEW FROM TRANSCRIPT EXTRACTION ===
+  {q:'AED 喺幾分鐘內使用存活率最高？',opts:['3分鐘','5分鐘','10分鐘','15分鐘'],ans:1,topicId:'adult_cpr',topicTitle:'成人CPR'},
+  {q:'AED 5分鐘內使用存活率約幾多？',opts:['三成','五成','七成','九成'],ans:2,topicId:'adult_cpr',topicTitle:'成人CPR'},
+  {q:'CPR 30下按壓目標幾秒完成？',opts:['10秒','15秒','18秒','25秒'],ans:2,topicId:'adult_cpr',topicTitle:'成人CPR'},
+  {q:'嬰兒正常心跳範圍？',opts:['60-80/min','80-120/min','120-160/min','160-200/min'],ans:2,topicId:'infant',topicTitle:'嬰兒CPR'},
+  {q:'嬰兒心跳低於幾多即做CPR？（Magic Number）',opts:['40/min','60/min','80/min','100/min'],ans:1,topicId:'infant',topicTitle:'嬰兒CPR'},
+  {q:'成人噎塞有意識：拍背幾下？',opts:['3下','5下','7下','10下'],ans:1,topicId:'adult_cpr',topicTitle:'噎塞處理'},
+  {q:'噎塞腹部衝擊（Heimlich）位置？',opts:['肚臍以下','肚臍以上','胸骨上','劍突位'],ans:1,topicId:'adult_cpr',topicTitle:'噎塞處理'},
+  {q:'嬰兒噎塞掃異物用邊隻手指？',opts:['食指','中指','無名指','尾指'],ans:3,topicId:'infant',topicTitle:'嬰兒CPR'},
+  {q:'休克第幾級血壓開始下降（考試重點）？',opts:['第1級','第2級','第3級','第4級'],ans:2,topicId:'bleeding',topicTitle:'休克'},
+  {q:'休克第3級失血量約？',opts:['<15%','15-20%','30-40%','>50%'],ans:2,topicId:'bleeding',topicTitle:'休克'},
+  {q:'燒傷沖水要沖幾耐？',opts:['5分鐘','10分鐘','20分鐘','30分鐘'],ans:2,topicId:'burns',topicTitle:'燒傷'},
+  {q:'燒傷面積計算（九法則）：每隻手臂佔幾多%？',opts:['4.5%','9%','18%','27%'],ans:1,topicId:'burns',topicTitle:'燒傷'},
+  {q:'正常體溫係？',opts:['36°C','37°C','38°C','39°C'],ans:1,topicId:'heat',topicTitle:'體溫'},
+  {q:'低溫症係體溫低於？',opts:['33°C','35°C','36°C','37°C'],ans:1,topicId:'heat',topicTitle:'體溫'},
+  {q:'包紮繃帶間距公式？',opts:['繃帶寬度 1/2','繃帶寬度 1/3','繃帶寬度 1/4','固定1吋'],ans:1,topicId:'fracture',topicTitle:'包紮'},
+  {q:'3吋繃帶嘅間距係？',opts:['半吋','1吋','1.5吋','2吋'],ans:1,topicId:'fracture',topicTitle:'包紮'},
+  {q:'考官話「有冇要補充」代表？',opts:['你做得好','你漏咗嘢，想救你','考完喇','扣分中'],ans:1,topicId:'aims',topicTitle:'考試技巧'},
+  {q:'包紮考試時間大約？',opts:['1分鐘','2分鐘','5分鐘','10分鐘'],ans:1,topicId:'fracture',topicTitle:'包紮考試'},
+  {q:'小兒驚風（發燒引起癲癇）年齡範圍？',opts:['0-3歲','6個月-6歲','1-10歲','3-12歲'],ans:1,topicId:'seizure',topicTitle:'癲癇'},
+  {q:'失血超過幾多 ml 會有危險？',opts:['200ml','300ml','500ml','1000ml'],ans:2,topicId:'bleeding',topicTitle:'出血'},
+  {q:'香港市區救護車平均幾耐到？',opts:['5分鐘','8分鐘','12分鐘','20分鐘'],ans:2,topicId:'scene',topicTitle:'報警'},
+  {q:'矛盾性呼吸（吸氣腹部凹陷）代表？',opts:['氣管阻塞','肋骨骨折','心臟問題','中風'],ans:1,topicId:'chest',topicTitle:'胸部創傷'},
+  {q:'人體有幾多對肋骨？',opts:['10對','12對','14對','16對'],ans:1,topicId:'chest',topicTitle:'胸部創傷'},
+  {q:'CPR考試考官會講幾句指令？',opts:['2句','3句','4句','5句'],ans:1,topicId:'adult_cpr',topicTitle:'CPR考試'},
+  {q:'EpiPen（腎上腺素筆）插邊度？',opts:['手臂','腹部','大腿外側','臀部'],ans:2,topicId:'snake',topicTitle:'過敏'},
+  {q:'高處跌落幾多米要懷疑脊椎受傷？',opts:['1米','2米','3米','5米'],ans:1,topicId:'handling',topicTitle:'傷者搬運'},
+  {q:'中暑目標降溫到幾度？',opts:['33°C','35°C','37°C','38°C'],ans:1,topicId:'heat',topicTitle:'中暑'},
+  {q:'燒傷九法則：頭頸佔幾多%？',opts:['4.5%','9%','18%','27%'],ans:1,topicId:'burns',topicTitle:'燒傷'},
+  {q:'CPR按壓手指要點？',opts:['平放肋骨上','緊握拳頭','翹起（唔好壓肋骨）','分開放兩邊'],ans:2,topicId:'adult_cpr',topicTitle:'成人CPR'},
 ];
 EXTRA_QUESTIONS.forEach(q => ALL_QUESTIONS.push(q));
 
