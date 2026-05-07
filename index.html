@@ -402,6 +402,19 @@ textarea { width:100%; background:var(--surface2); border:1px solid var(--border
 <button class="btn btn-danger" onclick="startMiniQuiz()">10 分鐘速測</button>
 </div>
 
+<!-- ===== SCENARIO DRILL ===== -->
+<div id="sec-scenario" class="section">
+<h1>情境題 Scenario Drill</h1>
+<p style="font-size:13px;color:var(--text2);margin-bottom:8px;">考試 14 張卡抽 1 張，每張有 A+B 兩個傷勢要處理</p>
+<p style="font-size:12px;color:var(--amber);margin-bottom:12px;">Source: 課堂情境卡相片 OCR (2025)</p>
+
+<button class="btn btn-danger" onclick="randomScenarioDrill()">隨機抽情境卡（考試模擬）</button>
+<button class="btn btn-outline" style="margin-top:8px;" onclick="showAllScenarios()">睇所有 14 張卡</button>
+
+<div id="scenario-drill-area"></div>
+<div id="scenario-list-area"></div>
+</div>
+
 <!-- ===== GEMINI IMPORT ===== -->
 <div id="sec-gemini" class="section">
 <h1>Gemini 影片回饋</h1>
@@ -436,6 +449,7 @@ You are a St John Ambulance first aid examiner reviewing a bandaging practice vi
   <button onclick="showSection('sec-cpr')"><span class="icon">❤️</span>CPR</button>
   <button onclick="showSection('sec-mistakes')"><span class="icon">❌</span>錯題</button>
   <button onclick="showSection('sec-last24')"><span class="icon">⏰</span>24h</button>
+  <button onclick="showSection('sec-scenario')"><span class="icon">🎯</span>情境</button>
   <button onclick="showSection('sec-gemini')"><span class="icon">🤖</span>Gemini</button>
 </nav>
 
@@ -1711,6 +1725,197 @@ function renderGeminiHistory() {
       <div style="font-size:10px;color:var(--text2);margin-top:4px;">${new Date(g.importDate).toLocaleString('zh-HK')}</div>
     </div>`;
   }).join('');
+}
+
+// ===== EXAM SCENARIO CARDS (from photo OCR) =====
+const SCENARIOS = [
+  {id:'A5',title:'單車手撞板受傷',desc:'一單車手因偶發事故撞板受傷',
+   a:{injury:'右小腿中段骨折，傷處呈成角形及無力',type:'小腿骨折',treat:'脛骨骨折：軟墊放兩腳間，布帶足踝、膝蓋、骨折上下'},
+   b:{injury:'右手背損傷出血',type:'手背出血',treat:'敷料加壓，二吋繃帶八字形包紮，三角手巾'},
+   order:'b先a後',materials:'敷料、二吋繃帶、三角繃帶、軟墊、闊帶',timeLimit:120,
+   trap:'先處理出血再處理骨折！手背要用八字形包紮',source:'photo_p82'},
+  {id:'A6',title:'排球員碰撞倒地',desc:'一排球員與隊員碰撞後倒地',
+   a:{injury:'左手掌指骨折，紅腫疼痛及持物覺困難',type:'手指骨折',treat:'墊置於手掌，三角手巾加提胸帶（橫闊帶）'},
+   b:{injury:'右前額損傷，輕微出血，並無失去知覺',type:'頭部出血',treat:'敷料加壓，三角巾帽形紮法'},
+   order:'b先a後',materials:'敷料、三角繃帶、墊料',timeLimit:120,
+   trap:'頭部用帽形紮法！手指骨折要加橫闊帶',source:'photo_p82'},
+  {id:'A7',title:'工人梯上墮下',desc:'一工人在梯上墮下，實物壓傷下肢',
+   a:{injury:'右大腿中段劇痛、紅腫、不能移動，骨骼未穿破外面皮膚',type:'大腿閉合性骨折',treat:'軟墊放兩腳間，布帶足踝、膝蓋、骨折上下'},
+   b:{injury:'右小腿嚴重出血',type:'小腿出血',treat:'敷料加壓，三吋繃帶人字形包紮，大手掛'},
+   order:'b先a後',materials:'敷料、三吋繃帶、大手掛、墊料、闊帶',timeLimit:600,
+   trap:'閉合性骨折 — 骨未穿破皮膚。先止血再固定骨折',source:'photo_p83'},
+  {id:'A8',title:'青年海邊滑倒',desc:'一青年於海邊滑倒，伸手撐地後',
+   a:{injury:'右肩劇痛，顯著畸型，並以右手承托右肘',type:'肩膊脫位',treat:'大手掛加腰闊帶'},
+   b:{injury:'右前臂被玻璃割傷出血，但活動未受影響',type:'前臂出血',treat:'敷料加壓，三吋繃帶人字形包紮'},
+   order:'b先a後',materials:'敷料、三吋繃帶、三角繃帶（大手掛+腰闊帶）',timeLimit:600,
+   trap:'脫位當骨折處理！大手掛 + 腰闊帶（橫闊帶）',source:'photo_p83'},
+  {id:'A9',title:'酒樓工人廚房滑倒',desc:'一酒樓工人在廚房滑倒時，撞向枱邊',
+   a:{injury:'左前臂劇痛、紅腫及失去活動能力',type:'前臂骨折',treat:'敷料放傷處，大手掛加腰闊帶'},
+   b:{injury:'右大腿擦傷出血',type:'大腿出血',treat:'敷料加壓，三吋繃帶螺旋形包紮，抬高傷肢'},
+   order:'b先a後',materials:'敷料、三吋繃帶、三角繃帶（大手掛+腰闊帶）',timeLimit:600,
+   trap:'前臂骨折要大手掛+腰闊帶！先處理出血',source:'photo_p83'},
+  {id:'A10',title:'女士滑跌碰撞',desc:'一女士滑跌時與朋友碰撞後',
+   a:{injury:'左胸劇痛，傷處畸型，深呼吸時痛楚加劇',type:'肋骨骨折',treat:'大手掛，重疊於右側腋下'},
+   b:{injury:'左腳掌被玻璃碎片割傷出血',type:'腳掌出血',treat:'敷料加壓，三吋繃帶八字形包紮，抬高傷肢'},
+   order:'a先b後',materials:'敷料、三吋繃帶、三角繃帶（大手掛）',timeLimit:600,
+   trap:'肋骨骨折 — 唔用橫闊帶！大手掛重疊於健側（右側）。腳掌用八字形',source:'photo_p83'},
+  {id:'A11',title:'老婦戲院滑倒',desc:'一老婦在戲院中滑倒後',
+   a:{injury:'右手踭紅腫，疼痛，畸形及不能移動',type:'手肘骨折',treat:'墊置於腋下，大手掛加腰帶'},
+   b:{injury:'左腳掌被玻璃碎片割傷出血',type:'腳掌出血',treat:'敷料加壓，三吋繃帶八字形包紮，抬高傷肢'},
+   order:'b先a後',materials:'敷料、三吋繃帶、三角繃帶（大手掛+腰帶）、墊料',timeLimit:120,
+   trap:'手肘骨折要大手掛+腰帶（橫闊帶）！腳掌八字形',source:'photo_p84'},
+  {id:'A12',title:'建築工人棚架墮下',desc:'一建築工人在棚架墮下受傷',
+   a:{injury:'左胸劇痛，呼吸淺促，並吐出鮮紅及泡沫狀之血痰',type:'肋骨骨折（複雜性）',treat:'大手掛，緊固骨折肋骨處'},
+   b:{injury:'頭部後方有長之傷口，輕微出血，患者仍能清醒',type:'頭部出血',treat:'敷料加壓，三角巾包紮'},
+   order:'a先b後',materials:'敷料、三角繃帶（大手掛+頭部包紮）',timeLimit:120,
+   trap:'吐鮮紅泡沫血痰 = 複雜性肋骨骨折！極危險，優先處理。唔用橫闊帶',source:'photo_p84'},
+  {id:'A13',title:'運動員躍欄跌倒',desc:'一運動員躍欄時跌倒',
+   a:{injury:'右膝腫脹，不能屈曲，有劇痛',type:'膝部骨折',treat:'墊放膝蓋下，二吋繃帶螺旋形包紮，抬高傷肢'},
+   b:{injury:'左手掌心被鐵釘割傷，嚴重出血',type:'手掌嚴重出血',treat:'敷料加壓，窄帶平頭包紮，斜手掛'},
+   order:'b先a後',materials:'敷料、窄帶、二吋繃帶、三角繃帶（斜手掛）、墊料',timeLimit:120,
+   trap:'手掌嚴重出血 → 先止血！窄帶做夾餅式。膝蓋用螺旋形',source:'photo_p84'},
+  {id:'A14',title:'落樓梯失重心跌下',desc:'一個人下樓梯時，失重心跌下',
+   a:{injury:'左足踝紅腫，扭傷，疼痛，移動時痛楚加劇',type:'足踝扭傷',treat:'墊墊足踝，三吋繃帶八字形包紮，抬高傷肢'},
+   b:{injury:'右上臂割傷，輕微出血',type:'上臂出血',treat:'敷料加壓，三吋繃帶螺旋形包紮，大手掛'},
+   order:'b先a後',materials:'敷料、三吋繃帶、三角繃帶（大手掛）、墊料',timeLimit:120,
+   trap:'上臂出血用螺旋形由下而上。足踝用八字形。先止血再處理扭傷',source:'photo_p84'},
+  {id:'B1',title:'扶學齡兒童時暈倒',desc:'一個人扶學齡兒童時突然暈倒又嘔',
+   a:{injury:'右手掌骨折',type:'手掌骨折',treat:'需要核對'},
+   b:{injury:'右大腿出血',type:'大腿出血',treat:'需要核對'},
+   order:'b先a後',materials:'需要核對',timeLimit:120,
+   trap:'暈倒+嘔吐要注意氣道安全',source:'photo_pB_needs_verify'},
+  {id:'B2',title:'年輕人接觸氣體噴霧',desc:'一名年輕人用手接觸氣體噴霧',
+   a:{injury:'右手灼傷',type:'化學灼傷',treat:'需要核對'},
+   b:{injury:'左前臂出血',type:'前臂出血',treat:'需要核對'},
+   order:'b先a後',materials:'需要核對',timeLimit:120,
+   trap:'化學灼傷要大量清水沖！',source:'photo_pB_needs_verify'},
+  {id:'B3',title:'車廂乘客被飛散物碰撞',desc:'一車廂乘客被飛散物件碰上',
+   a:{injury:'右肩脫位',type:'肩膊脫位',treat:'需要核對'},
+   b:{injury:'頭部出血',type:'頭部出血',treat:'需要核對'},
+   order:'需要核對',materials:'需要核對',timeLimit:120,
+   trap:'脫位當骨折處理',source:'photo_pB_needs_verify'},
+  {id:'B4',title:'交通事件腰脊受傷',desc:'因交通事件中，可能傷及腰部及脊椎',
+   a:{injury:'脊椎可能受傷',type:'脊椎傷',treat:'需要核對 — 唔好亂搬！'},
+   b:{injury:'右小腿出血',type:'小腿出血',treat:'需要核對'},
+   order:'需要核對',materials:'需要核對',timeLimit:120,
+   trap:'懷疑脊椎受傷 — 千萬唔好搬動傷者！叫消防',source:'photo_pB_needs_verify'},
+];
+
+function randomScenarioDrill() {
+  const s = SCENARIOS[Math.floor(Math.random() * SCENARIOS.length)];
+  renderScenarioDrill(s);
+}
+
+function renderScenarioDrill(s) {
+  const area = document.getElementById('scenario-drill-area');
+  document.getElementById('scenario-list-area').innerHTML = '';
+
+  let html = `<div class="card" style="border-color:var(--red);margin-top:12px;">
+    <div style="font-size:11px;color:var(--text2);">考試情境卡</div>
+    <div style="font-size:22px;font-weight:800;color:var(--red);margin:4px 0;">${s.id}</div>
+    <div style="font-size:14px;font-weight:600;margin:4px 0;">${s.title}</div>
+    <div style="font-size:13px;margin:8px 0;">${s.desc}</div>
+    <div style="font-size:12px;color:var(--text2);">限時：${s.timeLimit}秒</div>
+  </div>`;
+
+  // Step 1: Identify injuries
+  html += `<div class="card"><h3>Step 1：傷勢識別</h3>
+    <div style="font-size:13px;">
+      <div style="padding:4px 0;"><strong>a)</strong> ${s.a.injury}</div>
+      <div style="padding:4px 0;color:var(--accent);">→ ${s.a.type}</div>
+      <div style="padding:8px 0;"><strong>b)</strong> ${s.b.injury}</div>
+      <div style="padding:4px 0;color:var(--accent);">→ ${s.b.type}</div>
+    </div>
+  </div>`;
+
+  // Step 2: Priority order
+  html += `<div class="card"><h3>Step 2：先後次序（最重要！）</h3>
+    <div style="font-size:14px;font-weight:700;color:var(--amber);padding:8px 0;">${s.order}</div>
+    <div style="font-size:12px;color:var(--text2);">原則：出血先止，骨折後固定。胸部優先。</div>
+  </div>`;
+
+  // Step 3: Treatment
+  html += `<div class="card"><h3>Step 3：處理方法</h3>`;
+  html += `<button class="btn btn-outline btn-sm" onclick="document.getElementById('sc-treat').classList.toggle('hidden')">顯示/隱藏</button>`;
+  html += `<div id="sc-treat" class="hidden" style="margin-top:8px;font-size:13px;">`;
+  html += `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><strong>${s.order.startsWith('b') ? 'b)' : 'a)'} 先做：</strong><br>${s.order.startsWith('b') ? s.b.treat : s.a.treat}</div>`;
+  html += `<div style="padding:6px 0;"><strong>${s.order.startsWith('b') ? 'a)' : 'b)'} 後做：</strong><br>${s.order.startsWith('b') ? s.a.treat : s.b.treat}</div>`;
+  html += `</div></div>`;
+
+  // Step 4: Materials
+  html += `<div class="card"><h3>所需物品</h3><div style="font-size:13px;">${s.materials}</div></div>`;
+
+  // Step 5: Trap
+  html += `<div class="trap-box">${s.trap}</div>`;
+
+  // Step 6: Verbal script
+  html += `<div class="verbal-script"><strong>考官面前要講：</strong><br>
+    「你好，我係急救員。我而家檢查你嘅傷勢。」<br>
+    「我會先處理${s.order.startsWith('b') ? 'b) ' + s.b.type : 'a) ' + s.a.type}，因為${s.order.startsWith('b') ? '出血' : '呢個'}要優先處理。」<br>
+    「之後再處理${s.order.startsWith('b') ? 'a) ' + s.a.type : 'b) ' + s.b.type}。」<br>
+    「完成包紮後：檢查血液循環、感覺、活動。」
+  </div>`;
+
+  // Needs verification
+  if (s.source.includes('needs_verify')) {
+    html += `<div class="verify-box">B系列情境卡部分文字唔清晰，處理方法需要核對官方教材或老師。</div>`;
+  }
+
+  // Post-check
+  html += `<div class="card" style="border-color:var(--green);"><h3 style="color:var(--green);">做完必補（考官「有冇補充？」）</h3>
+    <div style="font-size:13px;">
+      <div style="padding:2px 0;">1. CSM：循環（按指甲2秒回復）/ 感覺 / 活動</div>
+      <div style="padding:2px 0;">2. 安慰傷者</div>
+      <div style="padding:2px 0;">3. 觀察休克症狀</div>
+      <div style="padding:2px 0;">4. 安排送院 / 等救護車</div>
+    </div>
+  </div>`;
+
+  // Quiz
+  html += `<div class="card"><h3>快速測驗</h3>`;
+  html += `<p style="font-size:13px;margin:8px 0;">情境 ${s.id}：應該先處理邊個傷勢？</p>`;
+  html += `<button class="quiz-option" onclick="checkScQ(this,0,'${s.id}')">A. 先處理 a) ${s.a.type}</button>`;
+  html += `<button class="quiz-option" onclick="checkScQ(this,1,'${s.id}')">B. 先處理 b) ${s.b.type}</button>`;
+  html += `<div id="sc-q-result-${s.id}"></div></div>`;
+
+  html += `<button class="btn btn-primary" onclick="randomScenarioDrill()">再抽一題</button>`;
+  html += `<button class="btn btn-outline" onclick="showAllScenarios()">睇所有卡</button>`;
+
+  area.innerHTML = html;
+  window.scrollTo(0,0);
+}
+
+function checkScQ(btn, ans, sid) {
+  const s = SCENARIOS.find(x=>x.id===sid);
+  const correctAns = s.order.startsWith('b') ? 1 : 0;
+  const parent = btn.parentElement;
+  parent.querySelectorAll('.quiz-option').forEach((b,i) => {
+    b.onclick = null;
+    if (i === correctAns) b.classList.add('correct');
+    if (i === ans && ans !== correctAns) b.classList.add('wrong');
+  });
+  const r = document.getElementById(`sc-q-result-${sid}`);
+  if (ans === correctAns) {
+    r.innerHTML = '<div style="color:var(--green);margin-top:8px;font-size:13px;">✓ 正確！</div>';
+  } else {
+    r.innerHTML = `<div style="color:var(--red);margin-top:8px;font-size:13px;">✗ 錯咗！應該${s.order}</div>`;
+    addMistake(sid, `情境${sid}：先處理邊個？`, ans===0?s.a.type:s.b.type, s.order.startsWith('b')?s.b.type:s.a.type);
+  }
+}
+
+function showAllScenarios() {
+  const area = document.getElementById('scenario-list-area');
+  document.getElementById('scenario-drill-area').innerHTML = '';
+  let html = '<h2>全部 14 張考試情境卡</h2>';
+  SCENARIOS.forEach(s => {
+    const isVerify = s.source.includes('needs_verify');
+    html += `<button class="topic-btn" onclick="renderScenarioDrill(SCENARIOS.find(x=>x.id==='${s.id}'))">
+      <span>${s.id} — ${s.title}</span>
+      ${isVerify ? '<span class="badge badge-amber">需核對</span>' : '<span class="badge badge-green">已確認</span>'}
+    </button>`;
+  });
+  area.innerHTML = html;
+  window.scrollTo(0,0);
 }
 
 // ===== RANDOM BANDAGE DRILL =====
