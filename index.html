@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>急救 Pass Lab | 備戰系統</title>
+<style>
+:root {
+  --red: #dc2626;
+  --amber: #d97706;
+  --green: #16a34a;
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface2: #334155;
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --accent: #38bdf8;
+  --border: #475569;
+  --danger-bg: #450a0a;
+  --warn-bg: #451a03;
+  --safe-bg: #052e16;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, 'SF Pro', 'PingFang HK', sans-serif; background:var(--bg); color:var(--text); line-height:1.5; -webkit-tap-highlight-color:transparent; }
+.app { max-width:480px; margin:0 auto; min-height:100vh; padding-bottom:80px; }
+
+/* Nav */
+.nav { position:fixed; bottom:0; left:0; right:0; background:var(--surface); border-top:1px solid var(--border); display:flex; z-index:100; }
+.nav button { flex:1; background:none; border:none; color:var(--text2); padding:8px 4px; font-size:10px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; }
+.nav button.active { color:var(--accent); }
+.nav button .icon { font-size:20px; }
+
+/* Sections */
+.section { display:none; padding:16px; }
+.section.active { display:block; }
+
+h1 { font-size:20px; font-weight:700; margin-bottom:12px; }
+h2 { font-size:16px; font-weight:600; margin:16px 0 8px; color:var(--accent); }
+h3 { font-size:14px; font-weight:600; margin:12px 0 6px; }
+
+/* Cards */
+.card { background:var(--surface); border-radius:12px; padding:14px; margin-bottom:12px; border:1px solid var(--border); }
+.card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+
+/* Status badges */
+.badge { display:inline-block; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:600; }
+.badge-red { background:var(--red); color:white; }
+.badge-amber { background:var(--amber); color:white; }
+.badge-green { background:var(--green); color:white; }
+
+/* Risk bar */
+.risk-bar { display:flex; gap:8px; margin:8px 0; }
+.risk-item { flex:1; padding:10px 8px; border-radius:8px; text-align:center; }
+.risk-item.red { background:var(--danger-bg); border:1px solid var(--red); }
+.risk-item.amber { background:var(--warn-bg); border:1px solid var(--amber); }
+.risk-item.green { background:var(--safe-bg); border:1px solid var(--green); }
+.risk-item .label { font-size:11px; color:var(--text2); }
+.risk-item .value { font-size:18px; font-weight:700; margin-top:2px; }
+.risk-item.red .value { color:var(--red); }
+.risk-item.amber .value { color:var(--amber); }
+.risk-item.green .value { color:var(--green); }
+
+/* Buttons */
+.btn { display:inline-block; padding:10px 16px; border-radius:8px; border:none; font-size:14px; font-weight:600; cursor:pointer; text-align:center; width:100%; margin:4px 0; }
+.btn-primary { background:var(--accent); color:var(--bg); }
+.btn-danger { background:var(--red); color:white; }
+.btn-outline { background:none; border:1px solid var(--border); color:var(--text); }
+.btn-sm { padding:6px 12px; font-size:12px; width:auto; }
+
+/* Quiz */
+.quiz-option { display:block; width:100%; padding:12px; margin:6px 0; background:var(--surface2); border:2px solid var(--border); border-radius:8px; color:var(--text); font-size:14px; text-align:left; cursor:pointer; }
+.quiz-option.selected { border-color:var(--accent); background:#1e3a5f; }
+.quiz-option.correct { border-color:var(--green); background:var(--safe-bg); }
+.quiz-option.wrong { border-color:var(--red); background:var(--danger-bg); }
+
+/* Confidence */
+.confidence-row { display:flex; gap:8px; margin:8px 0; }
+.conf-btn { flex:1; padding:8px; border-radius:8px; border:2px solid var(--border); background:none; color:var(--text); font-size:12px; cursor:pointer; }
+.conf-btn.selected { border-color:var(--accent); background:#1e3a5f; }
+
+/* Steps checklist */
+.step-item { display:flex; align-items:flex-start; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); }
+.step-item:last-child { border-bottom:none; }
+.step-check { width:24px; height:24px; border-radius:6px; border:2px solid var(--border); background:none; cursor:pointer; flex-shrink:0; color:transparent; font-size:14px; display:flex; align-items:center; justify-content:center; }
+.step-check.checked { background:var(--green); border-color:var(--green); color:white; }
+.step-text { font-size:13px; }
+
+/* Topic list */
+.topic-btn { display:block; width:100%; padding:12px; margin:4px 0; background:var(--surface); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:14px; text-align:left; cursor:pointer; display:flex; justify-content:space-between; align-items:center; }
+.topic-btn:active { background:var(--surface2); }
+
+/* Exam trap box */
+.trap-box { background:#451a03; border:1px solid var(--amber); border-radius:8px; padding:10px; margin:8px 0; font-size:13px; }
+.trap-box::before { content:"⚠ 考試陷阱"; display:block; font-weight:700; color:var(--amber); margin-bottom:4px; font-size:12px; }
+
+/* Verify box */
+.verify-box { background:#1e1b4b; border:1px solid #6366f1; border-radius:8px; padding:10px; margin:8px 0; font-size:13px; }
+.verify-box::before { content:"🔍 需要核對"; display:block; font-weight:700; color:#818cf8; margin-bottom:4px; font-size:12px; }
+
+/* Raw note */
+.raw-note { background:var(--surface2); border-radius:8px; padding:10px; margin:8px 0; font-size:12px; color:var(--text2); border-left:3px solid var(--accent); }
+.raw-note::before { content:"📝 我嘅原始筆記"; display:block; font-weight:600; color:var(--text); margin-bottom:4px; font-size:11px; }
+
+/* Mistake entry */
+.mistake-entry { background:var(--danger-bg); border:1px solid var(--red); border-radius:8px; padding:10px; margin:8px 0; }
+
+/* Countdown */
+.countdown { text-align:center; padding:16px; background:linear-gradient(135deg, #1e3a5f, #0f172a); border-radius:12px; margin:12px 0; }
+.countdown .days { font-size:48px; font-weight:800; color:var(--accent); }
+.countdown .label { font-size:13px; color:var(--text2); }
+
+/* Tabs */
+.tabs { display:flex; gap:4px; margin:8px 0; overflow-x:auto; padding-bottom:4px; }
+.tab { padding:6px 12px; border-radius:99px; background:var(--surface2); border:none; color:var(--text2); font-size:12px; cursor:pointer; white-space:nowrap; }
+.tab.active { background:var(--accent); color:var(--bg); }
+
+/* Textarea */
+textarea { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--text); padding:10px; font-size:13px; font-family:inherit; resize:vertical; }
+
+/* Scroll */
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+/* Practical rating */
+.rating-row { display:flex; gap:8px; margin:8px 0; }
+.rating-btn { flex:1; padding:10px; border-radius:8px; border:2px solid var(--border); background:none; font-size:12px; font-weight:600; cursor:pointer; }
+.rating-btn.pass { color:var(--green); border-color:var(--green); }
+.rating-btn.review { color:var(--amber); border-color:var(--amber); }
+.rating-btn.fail { color:var(--red); border-color:var(--red); }
+.rating-btn.selected { color:white; }
+.rating-btn.pass.selected { background:var(--green); }
+.rating-btn.review.selected { background:var(--amber); }
+.rating-btn.fail.selected { background:var(--red); }
+
+/* Back button */
+.back-btn { background:none; border:none; color:var(--accent); font-size:14px; cursor:pointer; padding:8px 0; margin-bottom:8px; }
+
+/* Bring list */
+.bring-item { display:flex; align-items:center; gap:8px; padding:6px 0; font-size:14px; }
+.bring-check { width:20px; height:20px; border-radius:4px; border:2px solid var(--border); background:none; cursor:pointer; font-size:12px; color:transparent; }
+.bring-check.checked { background:var(--green); border-color:var(--green); color:white; }
+
+/* Progress bar */
+.progress-bar { height:6px; background:var(--surface2); border-radius:3px; margin:8px 0; overflow:hidden; }
+.progress-fill { height:100%; border-radius:3px; transition:width 0.3s; }
+.progress-fill.red { background:var(--red); }
+.progress-fill.amber { background:var(--amber); }
+.progress-fill.green { background:var(--green); }
+
+.hidden { display:none !important; }
+
+/* Sequence trainer */
+.seq-item { padding:10px; margin:4px 0; background:var(--surface2); border:1px solid var(--border); border-radius:8px; cursor:grab; font-size:13px; touch-action:none; user-select:none; }
+.seq-item.dragging { opacity:0.5; }
+.seq-item.correct-pos { border-color:var(--green); background:var(--safe-bg); }
+.seq-item.wrong-pos { border-color:var(--red); background:var(--danger-bg); }
+
+.exam-info { font-size:13px; color:var(--text2); padding:4px 0; }
+.exam-info strong { color:var(--text); }
+
+/* Verbalisation script */
+.verbal-script { background:#0c4a6e; border:1px solid #0ea5e9; border-radius:8px; padding:10px; margin:8px 0; font-size:13px; }
+.verbal-script::before { content:"🗣 考官面前要講"; display:block; font-weight:700; color:#38bdf8; margin-bottom:4px; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ===== DASHBOARD ===== -->
+<div id="sec-dashboard" class="section active">
+<h1>急救 Pass Lab</h1>
+<p style="font-size:13px;color:var(--text2);margin-bottom:12px;">St John 急救證書備戰系統</p>
+
+<div class="countdown">
+  <div class="label">考試倒數</div>
+  <div class="days" id="countdown-days">--</div>
+  <div class="label" id="countdown-sub">載入中...</div>
+</div>
+
+<h2>備戰狀態</h2>
+<div class="risk-bar">
+  <div class="risk-item" id="dash-theory">
+    <div class="label">筆試</div>
+    <div class="value">--</div>
+  </div>
+  <div class="risk-item" id="dash-bandage">
+    <div class="label">包紮</div>
+    <div class="value">--</div>
+  </div>
+  <div class="risk-item" id="dash-cpr">
+    <div class="label">CPR</div>
+    <div class="value">--</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="color:var(--red);">會令你肥佬嘅嘢</h3>
+  <div style="font-size:13px; margin-top:8px;">
+    <div style="padding:4px 0;">1. 包紮次序錯 / 漏做步驟 — 直接 Fail</div>
+    <div style="padding:4px 0;">2. CPR 深度/速率唔啱 — 直接 Fail</div>
+    <div style="padding:4px 0;">3. 筆試分唔夠 18/30 — 直接 Fail</div>
+    <div style="padding:4px 0;">4. 上肢骨折漏橫闊帶 — 考官會扣分</div>
+    <div style="padding:4px 0;">5. 包紮 knot 打喺傷口上 — 直接扣分</div>
+    <div style="padding:4px 0;">6. 冇戴手套就處理傷口 — 扣分</div>
+    <div style="padding:4px 0;">7. 忘記現場環境安全 (DRABC 嘅 D) — 基本錯誤</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>今日建議操練</h3>
+  <div style="font-size:13px; margin-top:8px;" id="daily-drill">
+    <div style="padding:4px 0;">1. 做一次診斷測驗，搵出弱項</div>
+    <div style="padding:4px 0;">2. 練包紮 — 至少 3 種手法</div>
+    <div style="padding:4px 0;">3. 默寫 CPR 全序列</div>
+    <div style="padding:4px 0;">4. 溫習休克四大類 + 中風口訣</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>考試資訊</h3>
+  <div class="exam-info"><strong>地點：</strong>麥當勞道貳號 St John 6/7F</div>
+  <div class="exam-info"><strong>時間：</strong>1900 到（建議早啲出發，可能塞車）</div>
+  <div class="exam-info"><strong>泊車：</strong>咪錶</div>
+  <div class="exam-info"><strong>形式：</strong>筆試 30 題（30分鐘）+ 包紮 1/14 + 成人 CPR</div>
+  <div class="exam-info"><strong>合格：</strong>筆試 18/30</div>
+  <div class="exam-info"><strong>結果：</strong>5月28日 1300 或致電 2524-4888</div>
+  <div class="exam-info"><strong>續牌：</strong>3年有效，到期前6個月考 Refresher（ODRC 7hrs）</div>
+</div>
+
+<button class="btn btn-primary" onclick="showSection('sec-test')">開始診斷測驗</button>
+<button class="btn btn-outline" onclick="showSection('sec-last24')">考試前 24 小時模式</button>
+</div>
+
+<!-- ===== DIAGNOSTIC TEST ===== -->
+<div id="sec-test" class="section">
+<h1>診斷測驗</h1>
+<p style="font-size:13px;color:var(--text2);margin-bottom:12px;">混合筆試題 + 實戰排序 + 情景題</p>
+
+<div id="quiz-container"></div>
+<div id="quiz-result" class="hidden"></div>
+
+<button class="btn btn-primary" id="quiz-start-btn" onclick="startQuiz()">開始測驗（20題）</button>
+</div>
+
+<!-- ===== THEORY BANK ===== -->
+<div id="sec-theory" class="section">
+<h1>理論知識庫</h1>
+<p style="font-size:13px;color:var(--text2);margin-bottom:8px;">按分類溫習，每個 topic 有考試重點 + 陷阱</p>
+
+<div id="theory-list"></div>
+<div id="theory-detail" class="hidden"></div>
+</div>
+
+<!-- ===== BANDAGING ===== -->
+<div id="sec-bandage" class="section">
+<h1>包紮實戰訓練</h1>
+<p style="font-size:13px;color:var(--text2);margin-bottom:8px;">考試 14 項抽 1 項，要準備曬</p>
+
+<div id="bandage-list"></div>
+<div id="bandage-detail" class="hidden"></div>
+</div>
+
+<!-- ===== CPR ===== -->
+<div id="sec-cpr" class="section">
+<h1>CPR 序列訓練</h1>
+<p style="font-size:13px;color:var(--text2);margin-bottom:8px;">成人 CPR 係必考項目</p>
+
+<div id="cpr-content"></div>
+</div>
+
+<!-- ===== MISTAKES ===== -->
+<div id="sec-mistakes" class="section">
+<h1>錯題簿</h1>
+<p style="font-size:13px;color:var(--text2);margin-bottom:8px;">每次做錯嘅嘢都會記錄喺度</p>
+<div id="mistakes-list"><div style="color:var(--text2);text-align:center;padding:40px 0;">仲未有錯題記錄<br>做完測驗或實戰練習就會有</div></div>
+<button class="btn btn-outline" onclick="clearMistakes()">清除所有記錄</button>
+</div>
+
+<!-- ===== LAST 24 HRS ===== -->
+<div id="sec-last24" class="section">
+<h1>考試前 24 小時</h1>
+<p style="font-size:13px;color:var(--text2);margin-bottom:12px;">高密度溫習模式</p>
+
+<div class="card">
+<h3 style="color:var(--red);">必帶物品 Checklist</h3>
+<div id="bring-list"></div>
+</div>
+
+<div class="card">
+<h3>CPR 絕對要記住</h3>
+<div style="font-size:13px;">
+<div class="step-item"><div class="step-text"><strong>1. D</strong> — Danger：現場環境安全？</div></div>
+<div class="step-item"><div class="step-text"><strong>2. R</strong> — Response：拍膊頭叫醒（高聲呼救）</div></div>
+<div class="step-item"><div class="step-text"><strong>3. A</strong> — Airway：按額托頷，開氣道</div></div>
+<div class="step-item"><div class="step-text"><strong>4. B</strong> — Breathing：用面頰感覺呼吸（5-10秒內）</div></div>
+<div class="step-item"><div class="step-text"><strong>5. C</strong> — Circulation：頸動脈檢查脈搏</div></div>
+<div class="step-item"><div class="step-text"><strong>6.</strong> 致電 999 及取 AED</div></div>
+<div class="step-item"><div class="step-text"><strong>7.</strong> 胸外按壓：胸骨下半部，深度約 5cm，速率 100-120/min</div></div>
+<div class="step-item"><div class="step-text"><strong>8.</strong> 人工呼吸：口對口，捏鼻</div></div>
+<div class="step-item"><div class="step-text"><strong>9.</strong> 比例 30:2（單人及雙人）</div></div>
+<div class="step-item"><div class="step-text"><strong>停止 CPR：</strong>恢復呼吸/脈搏、醫護到場、急救員筋疲力盡</div></div>
+</div>
+</div>
+
+<div class="card">
+<h3>包紮速記</h3>
+<div style="font-size:13px;">
+<div style="padding:4px 0;"><strong>Knot 位置：</strong>打喺冇受傷嗰邊！</div>
+<div style="padding:4px 0;"><strong>上肢骨折（手肘可屈+鎖骨）：</strong>一定要橫闊帶！否則不合格</div>
+<div style="padding:4px 0;"><strong>窄帶做夾餅：</strong>A1、A6、手掌、手指骨折</div>
+<div style="padding:4px 0;"><strong>窄帶做大包圍：</strong>A9、A11、A13、A14</div>
+<div style="padding:4px 0;"><strong>瞓低包：</strong>Notes 2A、3A、7A（絕對）</div>
+<div style="padding:4px 0;"><strong>手肘角度：</strong>90-60度</div>
+<div style="padding:4px 0;"><strong>足踝：</strong>包半隻腳、八字形</div>
+<div style="padding:4px 0;color:var(--amber);">胸骨/肋骨骨折 — 不用橫闊帶！</div>
+</div>
+</div>
+
+<div class="card">
+<h3>筆試高頻陷阱</h3>
+<div style="font-size:13px;">
+<div style="padding:4px 0;">1. 大量流血檢查<strong>頸動脈</strong>唔係橈動脈（手腳血管收縮）</div>
+<div style="padding:4px 0;">2. 腦部缺氧 <strong>4 分鐘</strong>開始損傷</div>
+<div style="padding:4px 0;">3. 呼出氧氣含量 <strong>16%</strong>；身體用咗約 <strong>5%</strong></div>
+<div style="padding:4px 0;">4. 成人定義：<strong>8 歲或以上</strong></div>
+<div style="padding:4px 0;">5. 中風口訣：<strong>談笑用兵</strong>（黃金三小時）</div>
+<div style="padding:4px 0;">6. 脈搏：<strong>30 秒 × 2</strong> = 心律</div>
+<div style="padding:4px 0;">7. 傷口三塊棉花後仍流血 → 包紮等救護車</div>
+<div style="padding:4px 0;">8. 熱衰竭 vs 中暑 — 症狀分別要識</div>
+<div style="padding:4px 0;">9. 休克四大類：低血容量、心原性、過敏性、梗阻性/分布性</div>
+<div style="padding:4px 0;">10. 嬰兒（&lt;1歲）心率低於 60 即 CPR</div>
+</div>
+</div>
+
+<div class="card">
+<h3>考場提醒</h3>
+<div style="font-size:13px;">
+<div style="padding:4px 0;">地點：麥當勞道貳號 St John 6/7F</div>
+<div style="padding:4px 0;">1900 到！早啲出發防塞車</div>
+<div style="padding:4px 0;">泊咪錶</div>
+<div style="padding:4px 0;">唔好着短褲；polo 有領口 Tee</div>
+<div style="padding:4px 0;">筆試 30 分鐘</div>
+</div>
+</div>
+
+<button class="btn btn-danger" onclick="startMiniQuiz()">10 分鐘速測</button>
+</div>
+
+<!-- ===== GEMINI IMPORT ===== -->
+<div id="sec-gemini" class="section">
+<h1>Gemini 影片回饋</h1>
+<p style="font-size:13px;color:var(--text2);margin-bottom:12px;">拍片練包紮後，用 Gemini 分析，貼 JSON 落嚟</p>
+
+<div class="card">
+<h3>Gemini Prompt（複製俾 Gemini）</h3>
+<div style="font-size:12px; background:var(--surface2); padding:10px; border-radius:8px; margin-top:8px; word-break:break-word;">
+You are a St John Ambulance first aid examiner reviewing a bandaging practice video. Analyze the video and return ONLY a JSON object with this exact schema:
+<br><br>
+{"skill":"","overall_result":"pass/needs_review/fail_risk","steps_done_correctly":[],"steps_missing":[],"sequence_errors":[],"safety_errors":[],"exam_risk":"low/medium/high","one_sentence_feedback":"","next_practice_drill":""}
+</div>
+</div>
+
+<div class="card">
+<h3>貼 Gemini JSON</h3>
+<textarea id="gemini-input" rows="8" placeholder='貼 Gemini 回傳嘅 JSON...'></textarea>
+<button class="btn btn-primary" style="margin-top:8px;" onclick="importGemini()">匯入回饋</button>
+</div>
+
+<div id="gemini-history"></div>
+</div>
+
+</div><!-- .app -->
+
+<!-- Navigation -->
+<nav class="nav">
+  <button class="active" onclick="showSection('sec-dashboard')"><span class="icon">🏠</span>主頁</button>
+  <button onclick="showSection('sec-test')"><span class="icon">📝</span>測驗</button>
+  <button onclick="showSection('sec-theory')"><span class="icon">📚</span>理論</button>
+  <button onclick="showSection('sec-bandage')"><span class="icon">🩹</span>包紮</button>
+  <button onclick="showSection('sec-cpr')"><span class="icon">❤️</span>CPR</button>
+  <button onclick="showSection('sec-mistakes')"><span class="icon">❌</span>錯題</button>
+  <button onclick="showSection('sec-last24')"><span class="icon">⏰</span>24h</button>
+  <button onclick="showSection('sec-gemini')"><span class="icon">🤖</span>Gemini</button>
+</nav>
+
+<script>
+// ===== APP STATE =====
+const STATE = {
+  mistakes: JSON.parse(localStorage.getItem('fa_mistakes') || '[]'),
+  geminiHistory: JSON.parse(localStorage.getItem('fa_gemini') || '[]'),
+  quizResults: JSON.parse(localStorage.getItem('fa_quiz') || '[]'),
+  practicalRatings: JSON.parse(localStorage.getItem('fa_practical') || '{}'),
+  bringChecked: JSON.parse(localStorage.getItem('fa_bring') || '[]'),
+};
+
+function saveState() {
+  localStorage.setItem('fa_mistakes', JSON.stringify(STATE.mistakes));
+  localStorage.setItem('fa_gemini', JSON.stringify(STATE.geminiHistory));
+  localStorage.setItem('fa_quiz', JSON.stringify(STATE.quizResults));
+  localStorage.setItem('fa_practical', JSON.stringify(STATE.practicalRatings));
+  localStorage.setItem('fa_bring', JSON.stringify(STATE.bringChecked));
+}
+
+// ===== NAVIGATION =====
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav button').forEach((b, i) => {
+    b.classList.toggle('active', b.getAttribute('onclick')?.includes(id));
+  });
+  if (id === 'sec-theory') renderTheoryList();
+  if (id === 'sec-bandage') renderBandageList();
+  if (id === 'sec-cpr') renderCPR();
+  if (id === 'sec-mistakes') renderMistakes();
+  if (id === 'sec-last24') renderBringList();
+  if (id === 'sec-gemini') renderGeminiHistory();
+  window.scrollTo(0, 0);
+}
+
+// ===== COUNTDOWN =====
+function updateCountdown() {
+  // Exam date not explicitly given in notes — user should set this
+  // Notes say: Day 4 講考試, results 5月28日
+  // We'll estimate exam is within days — user can update
+  const el = document.getElementById('countdown-days');
+  const sub = document.getElementById('countdown-sub');
+  el.textContent = '?';
+  sub.innerHTML = '考試日期未設定<br><span style="font-size:11px;color:var(--amber);">喺 notes 搵唔到確實日期 — 請自行更新</span>';
+}
+updateCountdown();
+
+// ===== DASHBOARD STATUS =====
+function updateDashboard() {
+  const results = STATE.quizResults;
+  const theory = document.getElementById('dash-theory');
+  const bandage = document.getElementById('dash-bandage');
+  const cpr = document.getElementById('dash-cpr');
+
+  // Theory: based on quiz results
+  if (results.length > 0) {
+    const last = results[results.length - 1];
+    const pct = Math.round(last.score / last.total * 100);
+    theory.className = 'risk-item ' + (pct >= 70 ? 'green' : pct >= 50 ? 'amber' : 'red');
+    theory.querySelector('.value').textContent = pct + '%';
+  } else {
+    theory.className = 'risk-item amber';
+    theory.querySelector('.value').textContent = '未測';
+  }
+
+  // Bandage: based on practical ratings
+  const bRatings = Object.values(STATE.practicalRatings);
+  if (bRatings.length > 0) {
+    const fails = bRatings.filter(r => r === 'fail').length;
+    const passes = bRatings.filter(r => r === 'pass').length;
+    const pct = Math.round(passes / bRatings.length * 100);
+    bandage.className = 'risk-item ' + (pct >= 70 ? 'green' : pct >= 40 ? 'amber' : 'red');
+    bandage.querySelector('.value').textContent = pct + '%';
+  } else {
+    bandage.className = 'risk-item red';
+    bandage.querySelector('.value').textContent = '未練';
+  }
+
+  // CPR: based on Gemini feedback or practical
+  if (STATE.practicalRatings['cpr']) {
+    const r = STATE.practicalRatings['cpr'];
+    cpr.className = 'risk-item ' + (r === 'pass' ? 'green' : r === 'review' ? 'amber' : 'red');
+    cpr.querySelector('.value').textContent = r === 'pass' ? '合格' : r === 'review' ? '需練' : '危險';
+  } else {
+    cpr.className = 'risk-item amber';
+    cpr.querySelector('.value').textContent = '未測';
+  }
+}
+updateDashboard();
+
+// ===== THEORY BANK =====
+const TOPICS = [
+  {
+    id: 'aims', title: '急救目的及原則', risk: 'medium',
+    content: `<strong>急救三大目的（會考）：</strong><br>1. 保存生命<br>2. 防止傷勢惡化<br>3. 促進復原`,
+    raw: `急救目的\n-保存生命\n-防傷勢惡化\n-促進復原`,
+    trap: '考試會問邊個最重要 — 保存生命永遠排第一',
+    verify: null,
+    questions: [{q:'急救最重要嘅目的係？',opts:['保存生命','防止傷勢惡化','促進復原','減輕痛楚'],ans:0}]
+  },
+  {
+    id: 'scene', title: '現場安全及報警', risk: 'high',
+    content: `<strong>DRABC 中 D = Danger</strong><br>現場環境安全先可以救人。<br><br><strong>有效報告地點方式（會考）：</strong><br>- 石壆/燈柱編號（如 TN2468 = 屯門公路）<br>- 大廈名/標誌<br>- HK SOS App（行山用）<br><br><strong>撥打 999</strong>：講清楚地點、傷者數目、傷勢`,
+    raw: `會考：說出地點有效方式\n標誌、大廈、最好有石壆或燈柱\nHK SOS App 行山用`,
+    trap: '唔好講「屯門公路」咁籠統 — 要講燈柱/石壆編號',
+    verify: null,
+    questions: [{q:'行山報警最有效講地點嘅方式？',opts:['講條路名','講燈柱/石壆編號','講GPS座標','講附近商店'],ans:1}]
+  },
+  {
+    id: 'drabc', title: 'DRABC', risk: 'high',
+    content: `<strong>D</strong> — Danger：現場安全<br><strong>R</strong> — Response：拍膊頭叫醒<br><strong>A</strong> — Airway：按額托頷開氣道<br><strong>B</strong> — Breathing：面頰感覺呼吸 5-10秒<br><strong>C</strong> — Circulation：頸動脈檢查脈搏<br><br>腦部缺氧 4 分鐘開始損傷 — 所以要快！`,
+    raw: `DRABC\n腦部4分鐘開始死亡 所以有其他傷者也好 要救咗冇呼吸脈搏嘅傷者先`,
+    trap: '大量失血檢查頸動脈，唔係橈動脈（手腳血管會收縮）',
+    verify: null,
+    questions: [{q:'DRABC 中 A 代表？',opts:['Assessment','Airway','Alert','Ambulance'],ans:1}]
+  },
+  {
+    id: 'avpu', title: 'AVPU 清醒程度', risk: 'medium',
+    content: `<strong>A</strong> — Alert 清醒<br><strong>V</strong> — Voice 對聲音有反應<br><strong>P</strong> — Pain 對痛楚有反應（撳耳珠）<br><strong>U</strong> — Unresponsive 無反應<br><br>以前用 Glasgow Coma Scale (GCS)，最低3分最高15分，低於8分送搶救。現時急救課程用 AVPU 較簡單。`,
+    raw: `清醒程度 AVPU\nGlasgow Coma Scale 最少3分最多15分 低8分推入搶救房`,
+    trap: 'AVPU 唔等於 GCS — 考試用 AVPU',
+    verify: null,
+    questions: [{q:'AVPU 中 P 代表對咩有反應？',opts:['Pressure','Pain','Pulse','Position'],ans:1}]
+  },
+  {
+    id: 'bleeding', title: '出血及休克', risk: 'high',
+    content: `<strong>動脈出血：</strong>鮮紅色、噴射式（帶氧）<br><strong>靜脈出血：</strong>暗紅色、滲出<br><br><strong>止血步驟：</strong>戴手套 → 直接壓 → 三塊棉花後仍流血 → 包紮等救護車<br><br><strong>休克四大類（會考）：</strong><br>1. 低血容量性（大量失血）<br>2. 心原性（心臟問題）<br>3. 過敏性（食物/藥物/蟲咬）<br>4. 梗阻性 / 分布性<br><br>失血超過一半 → 手腳血管收縮 → 血液保護心肺腦<br><br><strong>人體血量：</strong>約 5-6 公升`,
+    raw: `動脈出血-帶氧、鮮紅色\n靜脈出血-暗紅\n三塊棉花後都流血不止就包紮 等救護車\n休克四大類\n-低血容量\n-心原性休克\n-過敏性休克\n-梗阻性休克\n-分布性休克\n傷者大量流血絕對係度頸動脈，非橈動脈`,
+    trap: '大量失血 → 檢查頸動脈（非橈動脈）。十分之一失血冇事，超過一半致命。',
+    verify: null,
+    questions: [{q:'動脈出血嘅血係咩色？',opts:['暗紅色','鮮紅色','紫色','粉紅色'],ans:1}]
+  },
+  {
+    id: 'wounds', title: '傷口護理', risk: 'medium',
+    content: `<strong>處理傷口首要：</strong>戴手套！避免接觸體液。<br><br><strong>創傷類型（考試會考）：</strong><br>- 擦傷：面積大、淺層（不考）<br>- 裂傷：考！<br>- 刺傷（不考）<br>- 槍傷：考！中空子彈入口小出口大<br><br><strong>異物處理：</strong>唔好拔出嚟！用鹹煎餅式固定<br><br><strong>水泡：</strong>唔好整爛`,
+    raw: `truma-創傷\n皮膚係最大器官\n會考：裂傷 槍傷\n手套！避免接觸傷者體液、避免病毒\n水泡 唔好整爛\n異物唔好拔`,
+    trap: '異物（刀/玻璃）千萬唔好拔 — 拔出嚟可能大量出血。用鹹煎餅式固定。',
+    verify: null,
+    questions: [{q:'傷口有異物（如玻璃）應該點做？',opts:['立即拔出','用鹹煎餅式固定','用水沖走','忽略佢'],ans:1}]
+  },
+  {
+    id: 'eye_ear_nose', title: '眼/耳/鼻創傷', risk: 'medium',
+    content: `<strong>眼創傷：</strong><br>- 唔好眨眼、唔好撩<br>- 唔好用水沖（除非化學品）<br>- 唔好自己取異物<br>- 安慰傷者、等專科<br><br><strong>耳內出血：</strong><br>- 可能腦震盪（被掌摑/跳水）<br>- 傷邊朝下（讓血流出）<br>- 用棉花/紗布吸收<br><br><strong>流鼻血（西醫做法）：</strong><br>- 坐低、身體前傾<br>- 撳鼻翼 5-10 分鐘<br>- 唔好吞血，吐出嚟<br>- 口呼吸<br>- 冰/凍敷額頭有幫助<br>- 20分鐘內應止血`,
+    raw: `眼創傷：唔好眨眼 唔好撩 沖水等 唔好自己處異物\n耳內出血\n流鼻血：西醫：坐前撳鼻翼 唔好吞血 口呼吸\n冰放forehead有幫助`,
+    trap: '流鼻血千萬唔好仰頭（會吞血）— 要前傾！撳鼻翼唔係撳鼻樑。',
+    verify: null,
+    questions: [{q:'流鼻血正確處理？',opts:['仰頭止血','前傾撳鼻翼','塞紙巾入鼻','躺低'],ans:1}]
+  },
+  {
+    id: 'burns', title: '燒傷及燙傷', risk: 'medium',
+    content: `<strong>燒傷分三級</strong><br><br><strong>化學品燒傷：</strong>大量清水沖<br><br><strong>高壓電：</strong>保持 20 米距離！<br><br><strong>處理原則：</strong>沖水降溫（清水，唔好用冰）`,
+    raw: `燒傷、燙傷\n分三級燒傷\n高壓電：危險要保持20公尺距離\n化學品燒傷`,
+    trap: '高壓電要保持 20 米距離 — 唔好衝過去救人',
+    verify: '三級燒傷嘅具體分別需要對照課本確認',
+    questions: [{q:'高壓電傷者，急救員應保持幾遠？',opts:['5米','10米','20米','50米'],ans:2}]
+  },
+  {
+    id: 'chest', title: '胸部創傷', risk: 'high',
+    content: `<strong>胸部有事一定優先處理！</strong><br>原因：影響呼吸，可致死。<br><br><strong>處理優先次序（會考）：</strong><br>1. 胸口有事 → 最優先<br>2. 出血<br>3. 骨折（手腳）<br><br>斷手斷腳唔會死，但胸口有事會死！`,
+    raw: `胸有事優先處理，之後先骨折，再係手腳\n胸骨肋骨折 唔用橫闊帶`,
+    trap: '同時有出血+骨折：先止血再處理骨折。但如果胸口有事 → 最優先！',
+    verify: null,
+    questions: [{q:'傷者同時有手骨折同胸部創傷，先處理邊個？',opts:['手骨折','胸部創傷','同時處理','等救護車'],ans:1}]
+  },
+  {
+    id: 'abdomen', title: '腹部創傷', risk: 'medium',
+    content: `<strong>腹部創傷處理：</strong><br>- 傷者躺下<br>- 屈起雙腳（減少傷口爆開）<br>- 如有腸臟突出：唔好塞返入去！<br>- 用保鮮紙/濕敷料覆蓋，減少風乾<br>- 盡快送院`,
+    raw: `腹部創傷-屈起隻腳-減少傷口爆開\n減少風乾、濕敷料\n腸臟突出唔好塞返`,
+    trap: '腸臟突出千萬唔好塞返入去 — 用保鮮紙蓋住防風乾',
+    verify: null,
+    questions: [{q:'腹部創傷點解要屈腳？',opts:['減少痛楚','減少傷口爆開','方便呼吸','方便檢查'],ans:1}]
+  },
+  {
+    id: 'snake', title: '蛇/蟲/海洋生物', risk: 'low',
+    content: `<strong>蛇咬：</strong><br>- 手高於心臟（減慢毒素流入）<br>- 唔好紮實（影響血液循環）<br>- 記住蛇嘅外貌<br>- 青竹蛇最常見（95%有血清）<br><br><strong>蟲咬：</strong><br>- 冷敷<br>- 蜜蜂：用硬物（身份證/八達通）刮走針<br><br><strong>海洋生物：</strong><br>- 40°C 熱水浸約 30 分鐘可降解毒素<br>- 白蠟 → 沖水 + 倒醋<br>- 唔好用酒精`,
+    raw: `蛇咬傷：某啲蛇毒手高於心臟 唔好扎實\n蟲咬：冷敷 蜜蜂-抆針，攞身份證八達通\n海洋生物：40度水 可以自然降解毒素`,
+    trap: '蛇咬唔好紮實！唔好用口吸毒！',
+    verify: '飯鏟頭/銀腳帶等神經性毒蛇嘅處理方式需要核對',
+    questions: [{q:'海洋生物刺傷用幾度水浸？',opts:['20°C','30°C','40°C','50°C'],ans:2}]
+  },
+  {
+    id: 'heart', title: '心臟病/冠心病', risk: 'medium',
+    content: `<strong>正常心率：</strong>60-80 bpm<br><br><strong>冠心病處理：</strong><br>- 脷底丸（硝酸甘油）5 分鐘後無效 → 食第二粒<br>- 阿士匹靈都係 alternative<br><br><strong>脈搏檢查：</strong>30 秒跳動 × 2 = 心律`,
+    raw: `心臟正常60-80bpm\n冠心病 脷底丸 5分鐘之後無效 食第二粒 阿士匹靈也是alternative\n脈搏 30秒 跳動X2 =心律`,
+    trap: '脈搏係 30 秒 × 2，唔係數 15 秒 × 4',
+    verify: null,
+    questions: [{q:'檢查脈搏要數幾耐？',opts:['10秒','15秒','30秒','60秒'],ans:2}]
+  },
+  {
+    id: 'unconscious', title: '人事不醒/復原臥式', risk: 'high',
+    content: `<strong>人事不醒但有呼吸有脈搏：</strong><br>→ 復原臥式（Recovery Position）<br><br>中毒/溺水/有呼吸嘅昏迷傷者都要用復原臥式<br><br><strong>注意：</strong>昏迷時全身肌肉鬆弛 → 舌頭可能塞住氣道`,
+    raw: `復原臥式-!\n人事不醒 AVPU\n昏迷時全身肌肉會鬆弛 舌頭可能塞住氣道`,
+    trap: '中毒/溺水有呼吸 → 復原臥式（會考）',
+    verify: null,
+    questions: [{q:'中毒傷者昏迷但有呼吸，應該點做？',opts:['CPR','復原臥式','坐起佢','等救護車乜都唔做'],ans:1}]
+  },
+  {
+    id: 'stroke', title: '中風', risk: 'high',
+    content: `<strong>中風口訣：談笑用兵（會考！）</strong><br><br><strong>談</strong> — 言語表達困難<br><strong>笑</strong> — 面部肌肉不對稱（笑唔到）<br><strong>用</strong> — 手腳無力<br><strong>兵</strong> — 即刻call白車<br><br><strong>黃金三小時！</strong>越快送院越好`,
+    raw: `中風：談笑用兵秘訣 要用面部肌肉運用及言語表達能力作標準判斷位中風or not 會考：「黃金三小時」`,
+    trap: '中風判斷用面部肌肉+言語 — 唔係用手腳做主要標準',
+    verify: null,
+    questions: [{q:'中風「談笑用兵」中「笑」代表？',opts:['要傷者笑，睇面部對稱','檢查牙齒','測試記憶','量血壓'],ans:0}]
+  },
+  {
+    id: 'seizure', title: '癲癇/發羊吊', risk: 'low',
+    content: `<strong>處理：</strong><br>- 保護頭部<br>- 清除周圍危險物<br>- 唔好強行壓住<br>- 唔好塞嘢入口<br>- 發作後放復原臥式`,
+    raw: `發羊吊`,
+    trap: '千萬唔好塞嘢入口！唔好強行壓住手腳！',
+    verify: null,
+    questions: [{q:'癲癇發作時應該？',opts:['塞毛巾入口','壓住四肢','保護頭部清除危險物','灌水'],ans:2}]
+  },
+  {
+    id: 'fracture', title: '骨折', risk: 'high',
+    content: `<strong>骨折原因：</strong>直接 / 間接（如鎖骨骨折）<br><br><strong>骨折種類：</strong><br>- 閉合性<br>- 穿破性（開放性）<br>- 青枝（兒童）<br>- 複雜性<br><br><strong>所有上肢骨折（手肘可屈+鎖骨）→ 必須橫闊帶！不合格嘅重點！</strong><br><br>胸骨/肋骨骨折 → 不用橫闊帶`,
+    raw: `骨折原因：直接/間接（鎖骨）\n骨折種類：閉合/穿破/青枝/複雜\n所有上肢骨折 手肘可以屈曲+鎖骨骨折 必須橫闊帶 不包胸骨肋骨折 否則不合格`,
+    trap: '上肢骨折漏橫闊帶 = 不合格！但胸骨/肋骨折唔用橫闊帶。Notes A1 A6 A8 A9 A11 要橫闊帶！',
+    verify: null,
+    questions: [{q:'邊種骨折唔需要橫闊帶？',opts:['鎖骨骨折','手肘骨折','肋骨骨折','手腕骨折'],ans:2}]
+  },
+  {
+    id: 'rice', title: '軟組織傷害/RICE', risk: 'medium',
+    content: `<strong>RICE：</strong><br><strong>R</strong> — Rest 休息（考試問扭傷首先要休息）<br><strong>I</strong> — Ice 冰敷<br><strong>C</strong> — Compression 壓迫<br><strong>E</strong> — Elevation 抬高`,
+    raw: `軟組織：Rice\nRest 考試問扭傷嘅話 要休息先\nIce\nCompression\nElevation`,
+    trap: '考試問扭傷第一步 → Rest（休息），唔係 Ice',
+    verify: null,
+    questions: [{q:'RICE 嘅 R 代表？',opts:['Recovery','Rest','Rescue','Reduce'],ans:1}]
+  },
+  {
+    id: 'heat', title: '熱衰竭 vs 中暑', risk: 'high',
+    content: `<strong>熱衰竭：</strong><br>- 大量出汗<br>- 皮膚濕冷<br>- 頭暈、噁心<br>- 體溫正常或微升<br><br><strong>中暑（更危險！）：</strong><br>- 停止出汗<br>- 皮膚乾熱發紅<br>- 體溫極高（>40°C）<br>- 可能昏迷<br>- 需要即刻降溫`,
+    raw: `體溫調節 中暑處理\n考試會問熱衰竭同中暑分別 症狀要睇清楚`,
+    trap: '熱衰竭：出汗+皮膚濕冷。中暑：唔出汗+皮膚乾熱。考試一定問分別！',
+    verify: '具體溫度標準需要對照課本確認',
+    questions: [{q:'中暑同熱衰竭最大分別？',opts:['有冇出汗','有冇頭暈','有冇嘔吐','有冇腹痛'],ans:0}]
+  },
+  {
+    id: 'poison', title: '中毒', risk: 'low',
+    content: `<strong>中毒處理：</strong><br>- 了解毒物種類<br>- 唔好催吐（腐蝕性毒物會二次傷害）<br>- 保留容器/標籤<br>- 有呼吸但昏迷 → 復原臥式<br>- 盡快送院`,
+    raw: `中毒/溺水有呼吸 → 復原臥式`,
+    trap: '唔好催吐！中毒昏迷有呼吸 → 復原臥式',
+    verify: null,
+    questions: [{q:'中毒傷者應否催吐？',opts:['應該立即催吐','唔應該催吐','視乎毒物種類','飲牛奶中和'],ans:1}]
+  },
+  {
+    id: 'handling', title: '傷者搬運', risk: 'medium',
+    content: `<strong>考試會考：</strong><br><br><strong>扶行：</strong>傷者清醒，企喺受傷嗰邊<br><br><strong>手抱：</strong>大抱細<br><br><strong>前後扶持：</strong><br>- 好處：清醒唔清醒都 OK<br>- 壞處：唔能呼吸困難/胸部受傷<br><br><strong>拖運法：</strong>唔考<br><strong>雙手座/四手座：</strong>唔考`,
+    raw: `搬運傷者\n-考扶行 要清醒 考企邊一邊：有受傷個邊\n-考手抱：大抱細\n-前後扶持 壞：不能呼吸困難 不能chest受傷 好：清醒唔清醒都ok\n-拖運法（唔考）\n-雙手座 唔考\n-四手座 唔考`,
+    trap: '扶行：企喺受傷嗰邊！前後扶持：唔能用喺呼吸困難/胸部受傷',
+    verify: null,
+    questions: [{q:'扶行時急救員應企喺傷者邊一邊？',opts:['左邊','右邊','受傷嗰邊','冇受傷嗰邊'],ans:2}]
+  },
+  {
+    id: 'infant', title: '嬰兒窒息及CPR', risk: 'high',
+    content: `<strong>嬰兒 = 未滿 1 歲（筆試！）</strong><br><br><strong>嬰兒窒息：</strong><br>- 單掌拍打背脊<br>- 正面撩走口外殘渣<br>- 幾時停？異物出咗 / 恢復正常體徵<br><br><strong>嬰兒 CPR：</strong><br>- 心率低於 60 = 即刻 CPR（筆試會問！）<br>- 脈搏檢查位置：老鼠仔（肱動脈）<br>- 昏迷缺氧 = CPR<br><br><strong>獨自窒息處理：</strong>搵張有椅背嘅凳，頂高心口，將異物噴出`,
+    raw: `1歲以下=bb 筆試 窒息 單掌 拍打背脊 正面撩走口外殘渣\nbb心跳lower than 60=CPR 筆試問！\n昏迷缺氧=CPR bb動脈要test 老鼠仔位置\n獨自窒息：搵張枱凳 有椅背嘅可以自己頂高心口`,
+    trap: '嬰兒心率 < 60 即 CPR！脈搏位置係老鼠仔（肱動脈），唔係頸動脈',
+    verify: '嬰兒心率 < 60 即做 CPR 呢個 threshold 需要核對官方教材',
+    questions: [{q:'嬰兒係指幾大？',opts:['未滿6個月','未滿1歲','未滿2歲','未滿3歲'],ans:1}]
+  },
+  {
+    id: 'adult_cpr', title: '成人 CPR（必考）', risk: 'high',
+    content: `<strong>成人 = 8 歲或以上</strong><br><br><strong>CPR 步驟：</strong><br>1. 確認環境安全<br>2. 拍膊頭叫醒（高聲呼救）<br>3. 在 5-10 秒內完成檢查呼吸脈搏<br>4. 致電 999 及取 AED<br>5. 胸外按壓：胸骨下半部<br>6. 深度：約 5cm（至少胸腔深度 1/3）<br>7. 速率：100-120 次/分鐘<br>8. 人工呼吸：口對口，捏鼻<br>9. 比例：30:2（單人及雙人皆是）<br><br><strong>停止 CPR：</strong><br>- 恢復呼吸/脈搏<br>- 醫護到場<br>- 急救員筋疲力盡<br><br><strong>呼出氧氣含量：16%</strong><br><strong>身體使用約 5% 氧氣</strong>`,
+    raw: `Age8 is adult\n呼出氧氣含量16%\n呼吸身體使用了5%氧氣\nCPR概要 書p55\nWhen to stop cpr: Have breath again/pulse, Medic arrived, 急救員筋疲力盡`,
+    trap: '成人定義係 8 歲！30:2 比例單人雙人都一樣！',
+    verify: null,
+    questions: [{q:'成人 CPR 按壓同呼吸比例？',opts:['15:1','15:2','30:1','30:2'],ans:3}]
+  },
+  {
+    id: 'diagnosis', title: '診斷傷勢', risk: 'medium',
+    content: `<strong>診斷三要素：</strong><br>1. <strong>病歷</strong> — 問傷者事發經過<br>2. <strong>病症</strong> — 傷者自己講嘅感覺（痛、暈、嘔）<br>3. <strong>病狀</strong> — 你觀察到嘅（視、聽、觸、嗅）<br><br><strong>四感：</strong>視覺、聽覺、觸覺、嗅覺<br><br>例：骨突出 = 你睇到 = 病狀<br>例：佢話痛 = 佢講 = 病症`,
+    raw: `診斷傷勢\n-病歷\n-病症\n-病狀`,
+    trap: '考試會問：骨突出係病症定病狀？答：病狀（你睇到嘅）',
+    verify: null,
+    questions: [{q:'傷者話「好痛」係屬於？',opts:['病歷','病症','病狀','病因'],ans:1}]
+  }
+];
+
+function renderTheoryList() {
+  const el = document.getElementById('theory-list');
+  const detail = document.getElementById('theory-detail');
+  el.classList.remove('hidden');
+  detail.classList.add('hidden');
+
+  el.innerHTML = TOPICS.map(t => {
+    const riskClass = t.risk === 'high' ? 'badge-red' : t.risk === 'medium' ? 'badge-amber' : 'badge-green';
+    const riskText = t.risk === 'high' ? '高頻' : t.risk === 'medium' ? '中頻' : '低頻';
+    return `<button class="topic-btn" onclick="showTopic('${t.id}')">
+      <span>${t.title}</span>
+      <span class="badge ${riskClass}">${riskText}</span>
+    </button>`;
+  }).join('');
+}
+
+function showTopic(id) {
+  const t = TOPICS.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('theory-list').classList.add('hidden');
+  const detail = document.getElementById('theory-detail');
+  detail.classList.remove('hidden');
+
+  let html = `<button class="back-btn" onclick="renderTheoryList()">← 返回列表</button>`;
+  html += `<h2>${t.title}</h2>`;
+  html += `<div class="card"><div style="font-size:13px;">${t.content}</div></div>`;
+
+  if (t.trap) html += `<div class="trap-box">${t.trap}</div>`;
+  if (t.verify) html += `<div class="verify-box">${t.verify}</div>`;
+  if (t.raw) html += `<div class="raw-note">${t.raw.replace(/\n/g,'<br>')}</div>`;
+
+  // Practice question
+  if (t.questions && t.questions.length > 0) {
+    const q = t.questions[0];
+    html += `<div class="card"><h3>快速練習</h3>`;
+    html += `<p style="font-size:13px;margin:8px 0;">${q.q}</p>`;
+    q.opts.forEach((opt, i) => {
+      html += `<button class="quiz-option" onclick="checkTopicQ(this,${i},${q.ans},'${t.id}')">${String.fromCharCode(65+i)}. ${opt}</button>`;
+    });
+    html += `<div id="topic-q-result-${t.id}"></div></div>`;
+  }
+
+  detail.innerHTML = html;
+}
+
+function checkTopicQ(btn, selected, correct, topicId) {
+  const parent = btn.parentElement;
+  const buttons = parent.querySelectorAll('.quiz-option');
+  buttons.forEach((b, i) => {
+    b.onclick = null;
+    if (i === correct) b.classList.add('correct');
+    if (i === selected && selected !== correct) b.classList.add('wrong');
+  });
+  const result = document.getElementById(`topic-q-result-${topicId}`);
+  if (selected === correct) {
+    result.innerHTML = '<div style="color:var(--green);margin-top:8px;font-size:13px;">✓ 正確！</div>';
+  } else {
+    result.innerHTML = '<div style="color:var(--red);margin-top:8px;font-size:13px;">✗ 錯咗！</div>';
+    addMistake(topicId, TOPICS.find(t=>t.id===topicId).questions[0].q, TOPICS.find(t=>t.id===topicId).questions[0].opts[selected], TOPICS.find(t=>t.id===topicId).questions[0].opts[correct]);
+  }
+}
+
+// ===== BANDAGING TRAINER =====
+const BANDAGE_SKILLS = [
+  {
+    id: 'b_a1', title: 'A1 — 手掌包紮',
+    materials: '三角繃帶（窄帶）、敷料',
+    note: '窄帶做夾餅',
+    needsBroad: true,
+    lyingDown: false,
+    steps: [
+      '戴手套',
+      '檢查傷口，放敷料',
+      '用窄帶做夾餅式包紮',
+      '固定繃帶，打結（唔好打喺傷口上！）',
+      '用橫闊帶承托',
+      '檢查手指血液循環（顏色、感覺、活動）'
+    ],
+    failPoints: ['漏橫闊帶','結打喺傷口上','冇檢查血循環','冇戴手套'],
+    verbal: '「我而家幫你包紮手掌，會用窄帶固定，之後用橫闊帶承托。如果痛請話俾我知。」'
+  },
+  {
+    id: 'b_a6', title: 'A6 — 手指骨折',
+    materials: '窄帶、敷料、棉花',
+    note: '窄帶做夾餅 A1 A6',
+    needsBroad: true,
+    lyingDown: false,
+    steps: [
+      '戴手套',
+      '檢查傷勢',
+      '用棉花/敷料墊手指間',
+      '用窄帶做夾餅式固定',
+      '用橫闊帶承托',
+      '檢查手指血液循環'
+    ],
+    failPoints: ['漏橫闊帶','固定太緊','冇墊手指間'],
+    verbal: '「我而家幫你固定手指，會用窄帶夾住，之後用橫闊帶承托。」'
+  },
+  {
+    id: 'b_a8', title: 'A8 — 前臂骨折',
+    materials: '三角繃帶（闊帶+窄帶）',
+    note: 'Notes A8 要橫闊帶',
+    needsBroad: true,
+    lyingDown: false,
+    steps: [
+      '戴手套',
+      '檢查傷勢，固定傷處',
+      '手肘屈曲約 90 度',
+      '用闊帶/窄帶固定前臂',
+      '用橫闊帶承托整隻手',
+      '檢查手指血液循環'
+    ],
+    failPoints: ['漏橫闊帶','手肘角度唔啱','固定太緊或太鬆'],
+    verbal: '「我而家幫你固定前臂，請保持手肘屈曲。如果痛請即刻講。」'
+  },
+  {
+    id: 'b_a9', title: 'A9 — 上臂骨折',
+    materials: '三角繃帶（闊帶）',
+    note: '窄帶做大包圍 A9',
+    needsBroad: true,
+    lyingDown: false,
+    steps: [
+      '戴手套',
+      '檢查傷勢',
+      '如手肘可屈曲 → 屈曲固定',
+      '用闊帶繞上臂固定',
+      '用橫闊帶承托',
+      '檢查血液循環'
+    ],
+    failPoints: ['漏橫闊帶','手肘唔屈曲就包'],
+    verbal: '「我幫你固定上臂，請慢慢屈曲手肘。」'
+  },
+  {
+    id: 'b_a11', title: 'A11 — 鎖骨骨折',
+    materials: '三角繃帶（闊帶+橫闊帶）',
+    note: '窄帶做大包圍 A11，必須橫闊帶',
+    needsBroad: true,
+    lyingDown: false,
+    steps: [
+      '戴手套',
+      '檢查傷勢',
+      '受傷側手肘屈曲',
+      '用三角繃帶承托前臂',
+      '用橫闊帶固定手臂貼近身體',
+      '檢查血液循環'
+    ],
+    failPoints: ['漏橫闊帶 = 不合格','繃帶太緊壓到鎖骨'],
+    verbal: '「我幫你固定鎖骨位置，會用橫闊帶承托。唔好郁隻手。」'
+  },
+  {
+    id: 'b_wrist', title: '手腕包紮',
+    materials: '窄帶',
+    note: '窄帶 冇需要方向 對接慳時間',
+    needsBroad: false,
+    lyingDown: false,
+    steps: [
+      '戴手套',
+      '檢查傷勢',
+      '用窄帶環繞手腕',
+      '對接打結（唔打喺傷口上）',
+      '檢查血液循環'
+    ],
+    failPoints: ['結打喺傷口上','太緊影響循環'],
+    verbal: '「我而家幫你包紮手腕。」'
+  },
+  {
+    id: 'b_ankle', title: '足踝扭傷（八字形）',
+    materials: '彈性繃帶',
+    note: '包半隻腳、八字形',
+    needsBroad: false,
+    lyingDown: false,
+    steps: [
+      '戴手套',
+      '檢查傷勢（RICE 原則）',
+      '由腳趾方向開始',
+      '八字形繞足踝',
+      '包半隻腳',
+      '固定繃帶',
+      '檢查腳趾血液循環'
+    ],
+    failPoints: ['八字形方向錯','太緊壓迫','冇包足夠範圍'],
+    verbal: '「我幫你包紮足踝，用八字形固定。如果覺得太緊請講。」'
+  },
+  {
+    id: 'b_2a', title: '2A — 瞓低包紮',
+    materials: '三角繃帶、敷料',
+    note: 'Notes 2A 瞓低包（絕對）',
+    needsBroad: false,
+    lyingDown: true,
+    steps: [
+      '戴手套',
+      '傷者瞓低',
+      '檢查傷勢',
+      '放敷料',
+      '包紮固定',
+      '打結（唔打喺傷口上）',
+      '檢查血液循環'
+    ],
+    failPoints: ['唔瞓低就包','結打錯位'],
+    verbal: '「請你瞓低，我幫你包紮。慢慢嚟。」'
+  },
+  {
+    id: 'b_3a', title: '3A — 瞓低包紮',
+    materials: '三角繃帶、敷料',
+    note: 'Notes 3A 瞓低包（絕對）',
+    needsBroad: false,
+    lyingDown: true,
+    steps: [
+      '戴手套',
+      '傷者瞓低',
+      '檢查傷勢',
+      '放敷料',
+      '包紮固定',
+      '打結（唔打喺傷口上）',
+      '檢查血液循環'
+    ],
+    failPoints: ['唔瞓低就包'],
+    verbal: '「請你瞓低，我幫你包紮。」'
+  },
+  {
+    id: 'b_7a', title: '7A — 瞓低包紮',
+    materials: '三角繃帶、敷料',
+    note: 'Notes 7A 瞓低包（絕對）',
+    needsBroad: false,
+    lyingDown: true,
+    steps: [
+      '戴手套',
+      '傷者瞓低',
+      '檢查傷勢',
+      '放敷料',
+      '包紮固定',
+      '打結（唔打喺傷口上）',
+      '檢查血液循環'
+    ],
+    failPoints: ['唔瞓低就包'],
+    verbal: '「請你瞓低，我幫你包紮。」'
+  },
+  {
+    id: 'b_a13', title: 'A13 — 下肢包紮',
+    materials: '三角繃帶（闊帶）',
+    note: '窄帶做大包圍 A13',
+    needsBroad: false,
+    lyingDown: false,
+    steps: [
+      '戴手套',
+      '檢查傷勢',
+      '用闊帶固定下肢',
+      '打結（唔打喺傷口上）',
+      '檢查血液循環'
+    ],
+    failPoints: ['繃帶太緊','結打錯位'],
+    verbal: '「我幫你固定腳部。」'
+  },
+  {
+    id: 'b_a14', title: 'A14 — 下肢包紮',
+    materials: '三角繃帶（闊帶）',
+    note: '窄帶做大包圍 A14',
+    needsBroad: false,
+    lyingDown: false,
+    steps: [
+      '戴手套',
+      '檢查傷勢',
+      '用闊帶固定',
+      '打結（唔打喺傷口上）',
+      '檢查血液循環'
+    ],
+    failPoints: ['繃帶太緊','結打錯位'],
+    verbal: '「我幫你固定。」'
+  },
+  {
+    id: 'b_rib', title: '胸骨/肋骨骨折',
+    materials: '闊帶',
+    note: '胸骨肋骨折 — 不用橫闊帶！否則不合格',
+    needsBroad: false,
+    lyingDown: false,
+    steps: [
+      '戴手套',
+      '檢查傷勢',
+      '受傷側手肘屈曲放胸前',
+      '用闊帶固定',
+      '唔好用橫闊帶！',
+      '注意呼吸困難'
+    ],
+    failPoints: ['用咗橫闊帶 = 不合格！','壓到胸骨影響呼吸'],
+    verbal: '「我幫你固定胸部。請慢慢呼吸，如果覺得辛苦即刻講。」'
+  }
+];
+
+function renderBandageList() {
+  const el = document.getElementById('bandage-list');
+  const detail = document.getElementById('bandage-detail');
+  el.classList.remove('hidden');
+  detail.classList.add('hidden');
+
+  let html = `<div class="trap-box">考試 14 項抽 1 項。每項都要識！<br>重點：Knot 唔好打喺傷口上。上肢骨折一定要橫闊帶。</div>`;
+
+  html += BANDAGE_SKILLS.map(b => {
+    const rating = STATE.practicalRatings[b.id];
+    const ratingBadge = rating === 'pass' ? '<span class="badge badge-green">Pass</span>' :
+                        rating === 'review' ? '<span class="badge badge-amber">需練</span>' :
+                        rating === 'fail' ? '<span class="badge badge-red">危險</span>' : '';
+    const flags = [];
+    if (b.needsBroad) flags.push('<span class="badge badge-red" style="font-size:10px;">要橫闊帶</span>');
+    if (b.lyingDown) flags.push('<span class="badge badge-amber" style="font-size:10px;">要瞓低</span>');
+    return `<button class="topic-btn" onclick="showBandage('${b.id}')">
+      <span>${b.title} ${flags.join(' ')}</span>
+      ${ratingBadge}
+    </button>`;
+  }).join('');
+
+  el.innerHTML = html;
+}
+
+function showBandage(id) {
+  const b = BANDAGE_SKILLS.find(x => x.id === id);
+  if (!b) return;
+  document.getElementById('bandage-list').classList.add('hidden');
+  const detail = document.getElementById('bandage-detail');
+  detail.classList.remove('hidden');
+
+  let html = `<button class="back-btn" onclick="renderBandageList()">← 返回列表</button>`;
+  html += `<h2>${b.title}</h2>`;
+
+  html += `<div class="card"><h3>所需物品</h3><div style="font-size:13px;">${b.materials}</div></div>`;
+
+  if (b.needsBroad) html += `<div class="trap-box">必須用橫闊帶！漏咗 = 不合格</div>`;
+  if (b.lyingDown) html += `<div class="trap-box">傷者必須瞓低先包！</div>`;
+
+  html += `<div class="card"><h3>步驟 Checklist</h3>`;
+  b.steps.forEach((s, i) => {
+    html += `<div class="step-item">
+      <button class="step-check" onclick="this.classList.toggle('checked');this.textContent=this.classList.contains('checked')?'✓':''">✓</button>
+      <div class="step-text"><strong>${i+1}.</strong> ${s}</div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  html += `<div class="verbal-script">${b.verbal}</div>`;
+
+  html += `<div class="card"><h3>常見失分位</h3><div style="font-size:13px;">`;
+  b.failPoints.forEach(f => {
+    html += `<div style="padding:2px 0;color:var(--red);">✗ ${f}</div>`;
+  });
+  html += `</div></div>`;
+
+  html += `<div class="raw-note">${b.note}</div>`;
+
+  // Self-rating
+  const current = STATE.practicalRatings[b.id] || '';
+  html += `<div class="card"><h3>自我評分</h3>
+    <div class="rating-row">
+      <button class="rating-btn pass ${current==='pass'?'selected':''}" onclick="ratePractical('${b.id}','pass',this)">✓ Pass</button>
+      <button class="rating-btn review ${current==='review'?'selected':''}" onclick="ratePractical('${b.id}','review',this)">⚠ 需練</button>
+      <button class="rating-btn fail ${current==='fail'?'selected':''}" onclick="ratePractical('${b.id}','fail',this)">✗ 危險</button>
+    </div>
+  </div>`;
+
+  detail.innerHTML = html;
+}
+
+function ratePractical(id, rating, btn) {
+  STATE.practicalRatings[id] = rating;
+  saveState();
+  const row = btn.parentElement;
+  row.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  updateDashboard();
+}
+
+// ===== CPR TRAINER =====
+function renderCPR() {
+  const el = document.getElementById('cpr-content');
+
+  let html = `
+  <div class="card">
+    <h3>成人 CPR 參數（課本 p.55）</h3>
+    <table style="width:100%;font-size:12px;border-collapse:collapse;">
+      <tr style="background:var(--surface2);"><th style="padding:6px;text-align:left;border:1px solid var(--border);">項目</th><th style="padding:6px;border:1px solid var(--border);">成人(≥8歲)</th><th style="padding:6px;border:1px solid var(--border);">兒童(1-8歲)</th><th style="padding:6px;border:1px solid var(--border);">嬰兒(&lt;1歲)</th></tr>
+      <tr><td style="padding:6px;border:1px solid var(--border);">呼救</td><td style="padding:6px;border:1px solid var(--border);">高聲呼救</td><td style="padding:6px;border:1px solid var(--border);">高聲呼救</td><td style="padding:6px;border:1px solid var(--border);">高聲呼救</td></tr>
+      <tr><td style="padding:6px;border:1px solid var(--border);">檢查呼吸脈搏</td><td style="padding:6px;border:1px solid var(--border);">5-10秒</td><td style="padding:6px;border:1px solid var(--border);">5-10秒</td><td style="padding:6px;border:1px solid var(--border);">5-10秒</td></tr>
+      <tr><td style="padding:6px;border:1px solid var(--border);">致電999</td><td style="padding:6px;border:1px solid var(--border);">立即</td><td style="padding:6px;border:1px solid var(--border);">立即</td><td style="padding:6px;border:1px solid var(--border);">立即</td></tr>
+      <tr><td style="padding:6px;border:1px solid var(--border);">按壓位置</td><td style="padding:6px;border:1px solid var(--border);">胸骨下半部</td><td style="padding:6px;border:1px solid var(--border);">胸骨下半部</td><td style="padding:6px;border:1px solid var(--border);">乳線下</td></tr>
+      <tr><td style="padding:6px;border:1px solid var(--border);">按壓深度</td><td style="padding:6px;border:1px solid var(--border);">約5cm</td><td style="padding:6px;border:1px solid var(--border);">約4-5cm (≥1/3)</td><td style="padding:6px;border:1px solid var(--border);">約4cm (≥1/3)</td></tr>
+      <tr><td style="padding:6px;border:1px solid var(--border);">按壓手數</td><td style="padding:6px;border:1px solid var(--border);">雙手</td><td style="padding:6px;border:1px solid var(--border);">單手/雙手</td><td style="padding:6px;border:1px solid var(--border);">兩隻手指</td></tr>
+      <tr><td style="padding:6px;border:1px solid var(--border);">速率</td><td style="padding:6px;border:1px solid var(--border);">100-120/min</td><td style="padding:6px;border:1px solid var(--border);">100-120/min</td><td style="padding:6px;border:1px solid var(--border);">100-120/min</td></tr>
+      <tr><td style="padding:6px;border:1px solid var(--border);">人工呼吸</td><td style="padding:6px;border:1px solid var(--border);">口對口</td><td style="padding:6px;border:1px solid var(--border);">口對口</td><td style="padding:6px;border:1px solid var(--border);">口對口鼻</td></tr>
+      <tr><td style="padding:6px;border:1px solid var(--border);">比例</td><td style="padding:6px;border:1px solid var(--border);">單人30:2<br>雙人30:2</td><td style="padding:6px;border:1px solid var(--border);">單人30:2<br>雙人15:2</td><td style="padding:6px;border:1px solid var(--border);">單人30:2<br>雙人15:2</td></tr>
+    </table>
+    <div class="verify-box" style="margin-top:8px;">兒童/嬰兒雙人比例 15:2 需要核對課本確認（成人一定係 30:2）</div>
+  </div>
+
+  <h2>CPR 序列排序練習</h2>
+  <p style="font-size:12px;color:var(--text2);margin-bottom:8px;">撳「開始練習」然後將步驟排返正確次序</p>
+  <button class="btn btn-primary" onclick="startCPRSequence()">開始排序練習</button>
+  <div id="cpr-seq-area"></div>
+
+  <h2>停止 CPR 條件</h2>
+  <div class="card">
+    <div style="font-size:13px;">
+      <div style="padding:4px 0;">1. 恢復呼吸及脈搏</div>
+      <div style="padding:4px 0;">2. 醫護人員到場接手</div>
+      <div style="padding:4px 0;">3. 急救員筋疲力盡</div>
+    </div>
+  </div>
+
+  <h2>嬰兒 vs 成人 CPR 分別</h2>
+  <div class="card">
+    <div style="font-size:13px;">
+      <div style="padding:4px 0;"><strong>嬰兒(&lt;1歲)：</strong></div>
+      <div style="padding:4px 0;">- 按壓用兩隻手指</div>
+      <div style="padding:4px 0;">- 位置：乳線下</div>
+      <div style="padding:4px 0;">- 口對口鼻</div>
+      <div style="padding:4px 0;">- 心率 &lt; 60 即做 CPR</div>
+      <div style="padding:4px 0;">- 脈搏位置：老鼠仔（肱動脈）</div>
+      <div style="padding:4px 0;color:var(--amber);">（成人脈搏位置：頸動脈）</div>
+    </div>
+  </div>
+
+  <h2>復原臥式</h2>
+  <div class="card">
+    <div style="font-size:13px;">
+      <div style="padding:4px 0;"><strong>適用：</strong>昏迷但有呼吸有脈搏</div>
+      <div style="padding:4px 0;"><strong>情景：</strong>中毒、溺水、癲癇後</div>
+      <div style="padding:4px 0;"><strong>目的：</strong>防止舌頭塞住氣道、防止嘔吐物倒流</div>
+    </div>
+  </div>
+
+  <h2>自我評分</h2>
+  <div class="card">
+    <div class="rating-row">
+      <button class="rating-btn pass ${STATE.practicalRatings['cpr']==='pass'?'selected':''}" onclick="ratePractical('cpr','pass',this)">✓ Pass</button>
+      <button class="rating-btn review ${STATE.practicalRatings['cpr']==='review'?'selected':''}" onclick="ratePractical('cpr','review',this)">⚠ 需練</button>
+      <button class="rating-btn fail ${STATE.practicalRatings['cpr']==='fail'?'selected':''}" onclick="ratePractical('cpr','fail',this)">✗ 危險</button>
+    </div>
+  </div>`;
+
+  el.innerHTML = html;
+}
+
+// CPR Sequence game
+const CPR_STEPS = [
+  'D — 確認現場安全',
+  'R — 拍膊頭叫醒，高聲呼救',
+  'A — 按額托頷開氣道',
+  'B — 用面頰感覺呼吸（5-10秒）',
+  'C — 頸動脈檢查脈搏',
+  '致電 999 及取 AED',
+  '胸外按壓（胸骨下半部，5cm，100-120/min）',
+  '人工呼吸（口對口，捏鼻）',
+  '30:2 循環'
+];
+
+function startCPRSequence() {
+  const area = document.getElementById('cpr-seq-area');
+  const shuffled = [...CPR_STEPS].sort(() => Math.random() - 0.5);
+  let userOrder = [];
+
+  let html = `<div style="margin-top:12px;"><p style="font-size:12px;color:var(--text2);margin-bottom:8px;">撳步驟按正確次序排列：</p>`;
+  html += `<div id="cpr-selected" style="min-height:40px;margin-bottom:8px;"></div>`;
+  html += `<div id="cpr-choices">`;
+  shuffled.forEach((s, i) => {
+    html += `<button class="seq-item" id="cpr-choice-${i}" onclick="selectCPRStep(${i},'${s.replace(/'/g,"\\'")}')">${s}</button>`;
+  });
+  html += `</div>`;
+  html += `<button class="btn btn-outline" style="margin-top:8px;" onclick="checkCPROrder()">檢查答案</button>`;
+  html += `<button class="btn btn-outline" onclick="startCPRSequence()">重新開始</button>`;
+  html += `<div id="cpr-seq-result"></div></div>`;
+  area.innerHTML = html;
+
+  window._cprUserOrder = [];
+  window._cprShuffled = shuffled;
+}
+
+function selectCPRStep(idx, step) {
+  const btn = document.getElementById(`cpr-choice-${idx}`);
+  if (btn.style.opacity === '0.3') return;
+  btn.style.opacity = '0.3';
+  window._cprUserOrder.push(step);
+
+  const selected = document.getElementById('cpr-selected');
+  selected.innerHTML = window._cprUserOrder.map((s, i) =>
+    `<div style="padding:4px 8px;margin:2px 0;background:var(--surface2);border-radius:6px;font-size:12px;"><strong>${i+1}.</strong> ${s}</div>`
+  ).join('');
+}
+
+function checkCPROrder() {
+  const result = document.getElementById('cpr-seq-result');
+  const order = window._cprUserOrder;
+  if (order.length < CPR_STEPS.length) {
+    result.innerHTML = '<div style="color:var(--amber);margin-top:8px;font-size:13px;">請先選齊所有步驟</div>';
+    return;
+  }
+
+  let correct = 0;
+  let html = '<div style="margin-top:12px;">';
+  order.forEach((s, i) => {
+    const isCorrect = s === CPR_STEPS[i];
+    if (isCorrect) correct++;
+    html += `<div style="padding:4px 8px;margin:2px 0;border-radius:6px;font-size:12px;background:${isCorrect?'var(--safe-bg)':'var(--danger-bg)'};border:1px solid ${isCorrect?'var(--green)':'var(--red)'};">
+      <strong>${i+1}.</strong> ${s} ${isCorrect ? '✓' : '✗ 應該係: ' + CPR_STEPS[i]}
+    </div>`;
+  });
+  html += `<div style="margin-top:8px;font-size:14px;font-weight:700;color:${correct===CPR_STEPS.length?'var(--green)':'var(--red)'};">${correct}/${CPR_STEPS.length} 正確</div>`;
+  html += '</div>';
+  result.innerHTML = html;
+
+  if (correct < CPR_STEPS.length) {
+    addMistake('adult_cpr', 'CPR序列排序', `${correct}/${CPR_STEPS.length}正確`, '完整DRABC序列');
+  }
+}
+
+// ===== QUIZ ENGINE =====
+const ALL_QUESTIONS = [];
+TOPICS.forEach(t => {
+  if (t.questions) {
+    t.questions.forEach(q => {
+      ALL_QUESTIONS.push({...q, topicId: t.id, topicTitle: t.title});
+    });
+  }
+});
+
+// Extra questions beyond topic ones
+const EXTRA_QUESTIONS = [
+  {q:'急救三大目的中最重要係？',opts:['保存生命','防止惡化','促進復原','減輕痛楚'],ans:0,topicId:'aims',topicTitle:'急救目的'},
+  {q:'人體血量大約？',opts:['2-3公升','3-4公升','5-6公升','8-10公升'],ans:2,topicId:'bleeding',topicTitle:'出血及休克'},
+  {q:'CPR 按壓速率？',opts:['60-80/min','80-100/min','100-120/min','120-140/min'],ans:2,topicId:'adult_cpr',topicTitle:'成人CPR'},
+  {q:'便利店有咩急救資源？',opts:['AED','急救箱','氧氣瓶','擔架'],ans:1,topicId:'wounds',topicTitle:'傷口護理'},
+  {q:'RICE 中 E 代表？',opts:['Exercise','Elevation','Examination','Emergency'],ans:1,topicId:'rice',topicTitle:'RICE'},
+  {q:'蜜蜂刺傷後用咩刮走蜂針？',opts:['手指','鑷子','身份證/八達通','剪刀'],ans:2,topicId:'snake',topicTitle:'蛇蟲'},
+  {q:'胸外按壓深度（成人）？',opts:['約3cm','約5cm','約7cm','約10cm'],ans:1,topicId:'adult_cpr',topicTitle:'成人CPR'},
+  {q:'青枝骨折常見於？',opts:['長者','成人','兒童','運動員'],ans:2,topicId:'fracture',topicTitle:'骨折'},
+  {q:'扭傷第一步係？',opts:['冰敷','休息','包紮','抬高'],ans:1,topicId:'rice',topicTitle:'RICE'},
+  {q:'中風黃金搶救時間？',opts:['1小時','2小時','3小時','6小時'],ans:2,topicId:'stroke',topicTitle:'中風'},
+  {q:'嬰兒 CPR 脈搏檢查位置？',opts:['頸動脈','橈動脈','老鼠仔（肱動脈）','腳背動脈'],ans:2,topicId:'infant',topicTitle:'嬰兒CPR'},
+  {q:'復原臥式適用於？',opts:['骨折傷者','清醒傷者','昏迷但有呼吸','冇呼吸冇脈搏'],ans:2,topicId:'unconscious',topicTitle:'復原臥式'},
+  {q:'腦部缺氧幾耐開始損傷？',opts:['1分鐘','2分鐘','4分鐘','10分鐘'],ans:2,topicId:'drabc',topicTitle:'DRABC'},
+  {q:'搬運「手抱」嘅原則？',opts:['細抱大','大抱細','同體型','不限制'],ans:1,topicId:'handling',topicTitle:'傷者搬運'},
+  {q:'化學品燒傷應該？',opts:['塗藥膏','冰敷','大量清水沖','包紮'],ans:2,topicId:'burns',topicTitle:'燒傷'},
+  {q:'內出血嘅特徵？',opts:['鮮紅色血','7孔流血','皮膚出疹','發燒'],ans:1,topicId:'bleeding',topicTitle:'出血'},
+  {q:'壓傷超過幾耐會有毒素風險？',opts:['10分鐘','30分鐘','1小時','2小時'],ans:1,topicId:'wounds',topicTitle:'傷口護理'},
+  {q:'過敏性休克可能由咩引起？',opts:['運動','食物/藥物/蟲咬','睡眠不足','壓力'],ans:1,topicId:'bleeding',topicTitle:'休克'},
+];
+EXTRA_QUESTIONS.forEach(q => ALL_QUESTIONS.push(q));
+
+let quizState = { current: 0, questions: [], answers: [], confidences: [] };
+
+function startQuiz() {
+  const shuffled = [...ALL_QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 20);
+  quizState = { current: 0, questions: shuffled, answers: [], confidences: [] };
+  document.getElementById('quiz-start-btn').classList.add('hidden');
+  document.getElementById('quiz-result').classList.add('hidden');
+  renderQuizQuestion();
+}
+
+function startMiniQuiz() {
+  showSection('sec-test');
+  const shuffled = [...ALL_QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 10);
+  quizState = { current: 0, questions: shuffled, answers: [], confidences: [] };
+  document.getElementById('quiz-start-btn').classList.add('hidden');
+  document.getElementById('quiz-result').classList.add('hidden');
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const container = document.getElementById('quiz-container');
+  const q = quizState.questions[quizState.current];
+  if (!q) { showQuizResult(); return; }
+
+  let html = `<div class="card">
+    <div style="font-size:12px;color:var(--text2);margin-bottom:8px;">第 ${quizState.current+1}/${quizState.questions.length} 題 | ${q.topicTitle}</div>
+    <div class="progress-bar"><div class="progress-fill green" style="width:${(quizState.current/quizState.questions.length)*100}%"></div></div>
+    <p style="font-size:14px;font-weight:600;margin:12px 0;">${q.q}</p>`;
+
+  q.opts.forEach((opt, i) => {
+    html += `<button class="quiz-option" id="qopt-${i}" onclick="selectQuizAnswer(${i})">${String.fromCharCode(65+i)}. ${opt}</button>`;
+  });
+
+  html += `<div id="quiz-confidence" class="hidden">
+    <div style="font-size:12px;color:var(--text2);margin:8px 0 4px;">你幾有信心？</div>
+    <div class="confidence-row">
+      <button class="conf-btn" onclick="submitQuizAnswer('sure')">確定</button>
+      <button class="conf-btn" onclick="submitQuizAnswer('guess')">靠估</button>
+      <button class="conf-btn" onclick="submitQuizAnswer('dunno')">唔識</button>
+    </div>
+  </div>`;
+
+  html += `<div id="quiz-feedback" class="hidden"></div>`;
+  html += `</div>`;
+
+  container.innerHTML = html;
+  window._selectedAnswer = null;
+}
+
+function selectQuizAnswer(idx) {
+  window._selectedAnswer = idx;
+  document.querySelectorAll('.quiz-option').forEach((b, i) => {
+    b.classList.toggle('selected', i === idx);
+  });
+  document.getElementById('quiz-confidence').classList.remove('hidden');
+}
+
+function submitQuizAnswer(confidence) {
+  const q = quizState.questions[quizState.current];
+  const selected = window._selectedAnswer;
+  if (selected === null) return;
+
+  quizState.answers.push(selected);
+  quizState.confidences.push(confidence);
+
+  // Show feedback
+  document.querySelectorAll('.quiz-option').forEach((b, i) => {
+    b.onclick = null;
+    if (i === q.ans) b.classList.add('correct');
+    if (i === selected && selected !== q.ans) b.classList.add('wrong');
+  });
+  document.getElementById('quiz-confidence').classList.add('hidden');
+
+  const feedback = document.getElementById('quiz-feedback');
+  feedback.classList.remove('hidden');
+  if (selected === q.ans) {
+    feedback.innerHTML = `<div style="color:var(--green);margin-top:8px;">✓ 正確！</div>`;
+  } else {
+    feedback.innerHTML = `<div style="color:var(--red);margin-top:8px;">✗ 錯咗！正確答案：${q.opts[q.ans]}</div>`;
+    addMistake(q.topicId, q.q, q.opts[selected], q.opts[q.ans]);
+  }
+
+  if (confidence === 'sure' && selected !== q.ans) {
+    feedback.innerHTML += `<div style="color:var(--amber);font-size:12px;margin-top:4px;">⚠ 危險虛假信心！你覺得識但其實錯咗</div>`;
+  }
+
+  feedback.innerHTML += `<button class="btn btn-primary" style="margin-top:8px;" onclick="quizState.current++;renderQuizQuestion();">下一題</button>`;
+}
+
+function showQuizResult() {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+  const result = document.getElementById('quiz-result');
+  result.classList.remove('hidden');
+
+  let score = 0;
+  let falseConfidence = 0;
+  let trueUncertain = 0;
+  const weakTopics = {};
+
+  quizState.questions.forEach((q, i) => {
+    const correct = quizState.answers[i] === q.ans;
+    if (correct) score++;
+    if (!correct && quizState.confidences[i] === 'sure') falseConfidence++;
+    if (correct && quizState.confidences[i] === 'dunno') trueUncertain++;
+    if (!correct) {
+      weakTopics[q.topicTitle] = (weakTopics[q.topicTitle] || 0) + 1;
+    }
+  });
+
+  const total = quizState.questions.length;
+  const pct = Math.round(score / total * 100);
+  const passThreshold = 60; // 18/30 = 60%
+
+  let html = `<div class="card">
+    <h3>測驗結果</h3>
+    <div style="text-align:center;margin:16px 0;">
+      <div style="font-size:48px;font-weight:800;color:${pct >= passThreshold ? 'var(--green)' : 'var(--red)'};">${pct}%</div>
+      <div style="font-size:14px;color:var(--text2);">${score}/${total} 正確</div>
+      <div class="badge ${pct >= passThreshold ? 'badge-green' : 'badge-red'}" style="margin-top:8px;">${pct >= passThreshold ? '達合格線' : '未達合格線 (需60%)'}</div>
+    </div>
+  </div>`;
+
+  if (falseConfidence > 0) {
+    html += `<div class="card" style="border-color:var(--red);">
+      <h3 style="color:var(--red);">⚠ 危險虛假信心</h3>
+      <div style="font-size:13px;">你有 <strong>${falseConfidence}</strong> 題覺得識但係錯嘅。呢啲最危險！</div>
+    </div>`;
+  }
+
+  if (Object.keys(weakTopics).length > 0) {
+    html += `<div class="card"><h3>弱項</h3><div style="font-size:13px;">`;
+    Object.entries(weakTopics).sort((a,b) => b[1]-a[1]).forEach(([topic, count]) => {
+      html += `<div style="padding:2px 0;color:var(--red);">✗ ${topic} (${count}題錯)</div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  // Save result
+  STATE.quizResults.push({ score, total, date: new Date().toISOString(), falseConfidence });
+  saveState();
+  updateDashboard();
+
+  html += `<button class="btn btn-primary" onclick="startQuiz()">再測一次</button>`;
+  html += `<button class="btn btn-outline" onclick="showSection('sec-mistakes')">睇錯題簿</button>`;
+
+  result.innerHTML = html;
+  document.getElementById('quiz-start-btn').classList.remove('hidden');
+}
+
+// ===== MISTAKES =====
+function addMistake(topicId, question, wrong, correct) {
+  const topic = TOPICS.find(t => t.id === topicId);
+  STATE.mistakes.push({
+    topic: topic ? topic.title : topicId,
+    question,
+    wrong,
+    correct,
+    trap: topic?.trap || '',
+    risk: topic?.risk || 'medium',
+    date: new Date().toISOString(),
+    reviewed: false
+  });
+  saveState();
+}
+
+function renderMistakes() {
+  const el = document.getElementById('mistakes-list');
+  if (STATE.mistakes.length === 0) {
+    el.innerHTML = '<div style="color:var(--text2);text-align:center;padding:40px 0;">仲未有錯題記錄<br>做完測驗或實戰練習就會有</div>';
+    return;
+  }
+
+  // Group by topic
+  const grouped = {};
+  STATE.mistakes.forEach(m => {
+    if (!grouped[m.topic]) grouped[m.topic] = [];
+    grouped[m.topic].push(m);
+  });
+
+  let html = `<div style="font-size:13px;color:var(--text2);margin-bottom:8px;">共 ${STATE.mistakes.length} 個錯題</div>`;
+
+  Object.entries(grouped).forEach(([topic, mistakes]) => {
+    html += `<div class="card"><h3>${topic} (${mistakes.length})</h3>`;
+    mistakes.forEach(m => {
+      html += `<div class="mistake-entry">
+        <div style="font-size:13px;font-weight:600;">${m.question}</div>
+        <div style="font-size:12px;color:var(--red);margin-top:4px;">✗ 你答：${m.wrong}</div>
+        <div style="font-size:12px;color:var(--green);">✓ 正確：${m.correct}</div>
+        ${m.trap ? `<div style="font-size:11px;color:var(--amber);margin-top:4px;">陷阱：${m.trap}</div>` : ''}
+        <div style="font-size:10px;color:var(--text2);margin-top:4px;">${new Date(m.date).toLocaleString('zh-HK')}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+
+  el.innerHTML = html;
+}
+
+function clearMistakes() {
+  if (confirm('確定清除所有錯題記錄？')) {
+    STATE.mistakes = [];
+    saveState();
+    renderMistakes();
+  }
+}
+
+// ===== BRING LIST =====
+const BRING_ITEMS = [
+  '身份證',
+  '原子筆',
+  '塗改帶',
+  '中/長毛巾',
+  '三角繃帶',
+  '彈性繃帶',
+  '敷料',
+  '手套',
+  '口罩',
+  'St John 急救包所有嘢',
+  '背囊（Muji個入面塞 cushion）',
+  '適當衣著（polo/有領Tee，唔好短褲）',
+  '手錶（取錶！）',
+];
+
+function renderBringList() {
+  const el = document.getElementById('bring-list');
+  el.innerHTML = BRING_ITEMS.map((item, i) => {
+    const checked = STATE.bringChecked.includes(i);
+    return `<div class="bring-item">
+      <button class="bring-check ${checked?'checked':''}" onclick="toggleBring(${i},this)">${checked?'✓':''}</button>
+      <span>${item}</span>
+    </div>`;
+  }).join('');
+}
+
+function toggleBring(idx, btn) {
+  const pos = STATE.bringChecked.indexOf(idx);
+  if (pos > -1) {
+    STATE.bringChecked.splice(pos, 1);
+    btn.classList.remove('checked');
+    btn.textContent = '';
+  } else {
+    STATE.bringChecked.push(idx);
+    btn.classList.add('checked');
+    btn.textContent = '✓';
+  }
+  saveState();
+}
+
+// ===== GEMINI IMPORT =====
+function importGemini() {
+  const input = document.getElementById('gemini-input').value.trim();
+  if (!input) return;
+
+  try {
+    const data = JSON.parse(input);
+    // Validate schema
+    if (!data.skill || !data.overall_result) {
+      alert('JSON 格式唔啱，需要有 skill 同 overall_result');
+      return;
+    }
+
+    data.importDate = new Date().toISOString();
+    STATE.geminiHistory.unshift(data);
+    saveState();
+
+    // Update practical rating
+    if (data.overall_result === 'pass') {
+      STATE.practicalRatings[data.skill] = 'pass';
+    } else if (data.overall_result === 'fail_risk') {
+      STATE.practicalRatings[data.skill] = 'fail';
+    } else {
+      STATE.practicalRatings[data.skill] = 'review';
+    }
+    saveState();
+
+    // Add missing steps to mistakes
+    if (data.steps_missing && data.steps_missing.length > 0) {
+      data.steps_missing.forEach(step => {
+        addMistake(data.skill, `包紮練習：${data.skill}`, `漏做：${step}`, step);
+      });
+    }
+    if (data.safety_errors && data.safety_errors.length > 0) {
+      data.safety_errors.forEach(err => {
+        addMistake(data.skill, `安全錯誤：${data.skill}`, err, '注意安全步驟');
+      });
+    }
+
+    document.getElementById('gemini-input').value = '';
+    updateDashboard();
+    renderGeminiHistory();
+    alert('匯入成功！');
+  } catch (e) {
+    alert('JSON 解析失敗：' + e.message);
+  }
+}
+
+function renderGeminiHistory() {
+  const el = document.getElementById('gemini-history');
+  if (STATE.geminiHistory.length === 0) {
+    el.innerHTML = '<div style="color:var(--text2);text-align:center;padding:20px;">仲未有 Gemini 回饋記錄</div>';
+    return;
+  }
+
+  el.innerHTML = STATE.geminiHistory.map(g => {
+    const riskClass = g.overall_result === 'pass' ? 'badge-green' : g.overall_result === 'fail_risk' ? 'badge-red' : 'badge-amber';
+    return `<div class="card">
+      <div class="card-header">
+        <strong>${g.skill}</strong>
+        <span class="badge ${riskClass}">${g.overall_result}</span>
+      </div>
+      <div style="font-size:12px;">${g.one_sentence_feedback || ''}</div>
+      ${g.steps_missing?.length ? `<div style="font-size:12px;color:var(--red);margin-top:4px;">漏做：${g.steps_missing.join(', ')}</div>` : ''}
+      ${g.safety_errors?.length ? `<div style="font-size:12px;color:var(--red);margin-top:4px;">安全錯誤：${g.safety_errors.join(', ')}</div>` : ''}
+      ${g.next_practice_drill ? `<div style="font-size:12px;color:var(--accent);margin-top:4px;">下次練：${g.next_practice_drill}</div>` : ''}
+      <div style="font-size:10px;color:var(--text2);margin-top:4px;">${new Date(g.importDate).toLocaleString('zh-HK')}</div>
+    </div>`;
+  }).join('');
+}
+
+// Init
+updateDashboard();
+</script>
+</body>
+</html>
