@@ -241,8 +241,27 @@ textarea { width:100%; background:var(--surface2); border:1px solid var(--border
   <div class="exam-info"><strong>續牌：</strong>3年有效，到期前6個月考 Refresher（ODRC 7hrs）</div>
 </div>
 
-<button class="btn btn-primary" onclick="showSection('sec-test')">開始診斷測驗</button>
-<button class="btn btn-outline" onclick="showSection('sec-last24')">考試前 24 小時模式</button>
+<button class="btn btn-danger" onclick="showSection('sec-last24')" style="font-size:16px;padding:14px;">考試前 24 小時模式</button>
+<button class="btn btn-primary" onclick="startMiniQuiz()">10 分鐘速測</button>
+<button class="btn btn-outline" onclick="showSection('sec-test')">完整診斷測驗（20題）</button>
+<button class="btn btn-outline" onclick="randomBandageDrill();showSection('sec-bandage')">隨機抽包紮題</button>
+
+<div class="card" style="margin-top:12px;border-color:#6366f1;">
+<h3 style="color:#818cf8;">高風險概念核對表</h3>
+<div style="font-size:12px;">
+<table style="width:100%;border-collapse:collapse;">
+<tr style="background:var(--surface2);"><th style="padding:4px 6px;border:1px solid var(--border);text-align:left;font-size:11px;">概念</th><th style="padding:4px 6px;border:1px solid var(--border);font-size:11px;">筆記寫</th><th style="padding:4px 6px;border:1px solid var(--border);font-size:11px;">狀態</th></tr>
+<tr><td style="padding:4px 6px;border:1px solid var(--border);">成人定義</td><td style="padding:4px 6px;border:1px solid var(--border);">8歲或以上</td><td style="padding:4px 6px;border:1px solid var(--border);color:var(--green);">課本確認</td></tr>
+<tr><td style="padding:4px 6px;border:1px solid var(--border);">嬰兒心率&lt;60即CPR</td><td style="padding:4px 6px;border:1px solid var(--border);">筆記+錄音</td><td style="padding:4px 6px;border:1px solid var(--border);color:var(--green);">老師確認</td></tr>
+<tr><td style="padding:4px 6px;border:1px solid var(--border);">脈搏30秒×2</td><td style="padding:4px 6px;border:1px solid var(--border);">筆記</td><td style="padding:4px 6px;border:1px solid var(--border);color:var(--green);">課本確認</td></tr>
+<tr><td style="padding:4px 6px;border:1px solid var(--border);">Knot位置</td><td style="padding:4px 6px;border:1px solid var(--border);">唔好打喺傷口上</td><td style="padding:4px 6px;border:1px solid var(--border);color:var(--green);">正確：打喺冇受傷嗰邊</td></tr>
+<tr><td style="padding:4px 6px;border:1px solid var(--border);">橫闊帶項目</td><td style="padding:4px 6px;border:1px solid var(--border);">A1,6,8,9,11</td><td style="padding:4px 6px;border:1px solid var(--border);color:var(--green);">筆記確認</td></tr>
+<tr><td style="padding:4px 6px;border:1px solid var(--border);">呼出氧氣16%</td><td style="padding:4px 6px;border:1px solid var(--border);">筆記</td><td style="padding:4px 6px;border:1px solid var(--border);color:var(--green);">標準值</td></tr>
+<tr><td style="padding:4px 6px;border:1px solid var(--border);">兒童雙人CPR 15:2</td><td style="padding:4px 6px;border:1px solid var(--border);">課本相</td><td style="padding:4px 6px;border:1px solid var(--border);color:var(--amber);">需核對</td></tr>
+<tr><td style="padding:4px 6px;border:1px solid var(--border);">第14個包紮項目</td><td style="padding:4px 6px;border:1px solid var(--border);">—</td><td style="padding:4px 6px;border:1px solid var(--border);color:var(--red);">未知，需問老師</td></tr>
+</table>
+</div>
+</div>
 </div>
 
 <!-- ===== DIAGNOSTIC TEST ===== -->
@@ -270,8 +289,23 @@ textarea { width:100%; background:var(--surface2); border:1px solid var(--border
 <h1>包紮實戰訓練</h1>
 <p style="font-size:13px;color:var(--text2);margin-bottom:8px;">考試 14 項抽 1 項，要準備曬</p>
 
+<button class="btn btn-danger" onclick="randomBandageDrill()">抽包紮題（考試模式）</button>
+
+<div class="card" style="margin-top:12px;">
+<h3>一眼分辨用咩帶</h3>
+<table style="width:100%;font-size:12px;border-collapse:collapse;">
+<tr style="background:var(--surface2);"><th style="padding:6px;border:1px solid var(--border);text-align:left;">帶種</th><th style="padding:6px;border:1px solid var(--border);">用途</th><th style="padding:6px;border:1px solid var(--border);">項目</th></tr>
+<tr><td style="padding:6px;border:1px solid var(--border);color:var(--red);font-weight:700;">橫闊帶</td><td style="padding:6px;border:1px solid var(--border);">上肢骨折承托</td><td style="padding:6px;border:1px solid var(--border);">A1,A6,A8,A9,A11（必須！）</td></tr>
+<tr><td style="padding:6px;border:1px solid var(--border);color:var(--amber);font-weight:700;">窄帶夾餅</td><td style="padding:6px;border:1px solid var(--border);">固定小部位</td><td style="padding:6px;border:1px solid var(--border);">A1,A6 手掌/手指</td></tr>
+<tr><td style="padding:6px;border:1px solid var(--border);color:var(--accent);font-weight:700;">窄帶大包圍</td><td style="padding:6px;border:1px solid var(--border);">固定大部位</td><td style="padding:6px;border:1px solid var(--border);">A9,A11,A13,A14</td></tr>
+<tr><td style="padding:6px;border:1px solid var(--border);color:var(--green);font-weight:700;">彈性繃帶</td><td style="padding:6px;border:1px solid var(--border);">八字形/螺旋</td><td style="padding:6px;border:1px solid var(--border);">足踝、手腕</td></tr>
+</table>
+<div style="font-size:11px;color:var(--red);margin-top:6px;">胸骨/肋骨骨折 → 唔用橫闊帶！用咗 = 不合格</div>
+</div>
+
 <div id="bandage-list"></div>
 <div id="bandage-detail" class="hidden"></div>
+<div id="bandage-drill" class="hidden"></div>
 </div>
 
 <!-- ===== CPR ===== -->
@@ -1029,6 +1063,14 @@ function showBandage(id) {
 
   html += `<div class="raw-note">${b.note}</div>`;
 
+  // 考官救你
+  html += `<div class="card" style="border-color:var(--green);"><h3 style="color:var(--green);">考官「有冇補充？」= 救你</h3><div style="font-size:12px;">`;
+  html += `<div style="padding:2px 0;">- 檢查 CSM（循環/感覺/活動）</div>`;
+  if(b.needsBroad) html += `<div style="padding:2px 0;color:var(--red);">- 橫闊帶！（呢題必須）</div>`;
+  html += `<div style="padding:2px 0;">- Knot 打喺冇受傷嗰邊</div>`;
+  html += `<div style="padding:2px 0;">- 安慰傷者 + 安排送院</div>`;
+  html += `</div></div>`;
+
   // Self-rating
   const current = STATE.practicalRatings[b.id] || '';
   html += `<div class="card"><h3>自我評分</h3>
@@ -1305,6 +1347,49 @@ const EXTRA_QUESTIONS = [
   {q:'中暑目標降溫到幾度？',opts:['33°C','35°C','37°C','38°C'],ans:1,topicId:'heat',topicTitle:'中暑'},
   {q:'燒傷九法則：頭頸佔幾多%？',opts:['4.5%','9%','18%','27%'],ans:1,topicId:'burns',topicTitle:'燒傷'},
   {q:'CPR按壓手指要點？',opts:['平放肋骨上','緊握拳頭','翹起（唔好壓肋骨）','分開放兩邊'],ans:2,topicId:'adult_cpr',topicTitle:'成人CPR'},
+  // === DAY 4 TEACHER PRACTICE QUESTIONS ===
+  {q:'溺水傷者救上岸後，先做咩？',opts:['直接CPR','先吹5下氣再30:2','檢查呼吸脈搏','拍背排水'],ans:2,topicId:'adult_cpr',topicTitle:'溺水',source:'day4'},
+  {q:'一氧化碳中毒屬於？',opts:['物理性','化學性','生物性','機械性'],ans:1,topicId:'poison',topicTitle:'中毒',source:'day4'},
+  {q:'一氧化碳中毒皮膚會呈？',opts:['蒼白','發紫（髮夾色）','紅色','黃色'],ans:1,topicId:'poison',topicTitle:'中毒',source:'day4'},
+  {q:'大量出血但睇唔到傷口，邊個係內出血？',opts:['擦傷','裂傷','內出血','刺傷'],ans:2,topicId:'bleeding',topicTitle:'出血',source:'day4'},
+  {q:'狗隻咬傷，現場環境安全先做咩？',opts:['立即包紮','確認狗隻走咗先','用水沖傷口','打針'],ans:1,topicId:'snake',topicTitle:'動物咬傷',source:'day4'},
+  {q:'腹部創傷腸臟外露，用咩覆蓋？',opts:['乾敷料','濕敷料/保鮮紙','毛巾','直接塞返入去'],ans:1,topicId:'abdomen',topicTitle:'腹部創傷',source:'day4'},
+  {q:'腹部創傷腸臟外露，傷者應？',opts:['坐起身','站立','屈膝躺低','趴低'],ans:2,topicId:'abdomen',topicTitle:'腹部創傷',source:'day4'},
+  {q:'壓傷手腳後毒素去到邊個器官最危險？',opts:['肝','腎','心','腦'],ans:1,topicId:'wounds',topicTitle:'壓傷',source:'day4'},
+  {q:'身體最大嘅骨係？',opts:['脊椎','大腿骨','肋骨','盆骨'],ans:1,topicId:'fracture',topicTitle:'骨折',source:'day4'},
+  {q:'處理骨折時要檢查 CSM，S 代表？',opts:['Safety','Sensation','Shock','Stability'],ans:1,topicId:'fracture',topicTitle:'骨折',source:'day4'},
+  {q:'檢查血循環：按指甲放開後幾秒內回復？',opts:['1秒','2秒','5秒','10秒'],ans:1,topicId:'fracture',topicTitle:'骨折',source:'day4'},
+  {q:'深層燒傷（三級）皮膚呈？',opts:['紅腫','水泡','白色/焦黑','紫色'],ans:2,topicId:'burns',topicTitle:'燒傷',source:'day4'},
+  {q:'全身著火，最快嘅方法？',opts:['用水淋','用火氈','停、趴、滾','脫衫'],ans:2,topicId:'burns',topicTitle:'燒傷',source:'day4'},
+  {q:'處理燒傷時戒指手錶要？',opts:['留住','盡快脫掉','用繃帶蓋住','唔重要'],ans:1,topicId:'burns',topicTitle:'燒傷',source:'day4'},
+  {q:'燒傷可唔可以搽燙火膏？',opts:['可以','唔可以','視乎嚴重程度','只限一級'],ans:1,topicId:'burns',topicTitle:'燒傷',source:'day4'},
+  {q:'中暑皮膚係？',opts:['濕冷蒼白','紅乾熱','正常','發紫'],ans:1,topicId:'heat',topicTitle:'中暑',source:'day4'},
+  {q:'熱衰竭皮膚係？',opts:['紅乾熱','濕冷蒼白','發燒','正常'],ans:1,topicId:'heat',topicTitle:'熱衰竭',source:'day4'},
+  {q:'中風最緊要幾耐內送院？',opts:['1小時','3小時','6小時','12小時'],ans:1,topicId:'stroke',topicTitle:'中風',source:'day4'},
+  {q:'冠心病脷底丸幾分鐘冇效再食第二粒？',opts:['2分鐘','5分鐘','10分鐘','15分鐘'],ans:1,topicId:'heart',topicTitle:'心臟病',source:'day4'},
+  {q:'處理喝醉酒傷者，有呼吸脈搏應？',opts:['CPR','復原臥式','灌水','催吐'],ans:1,topicId:'unconscious',topicTitle:'醉酒',source:'day4'},
+  {q:'化學品濺入眼睛，用咩沖？',opts:['清水','肥皂水','牛奶','鹽水'],ans:0,topicId:'eye_ear_nose',topicTitle:'眼創傷',source:'day4'},
+  {q:'魚鉤勾入皮膚，應該點做？',opts:['直接拔出','推前剪斷倒鉤再拔','留住送院','用力扯出'],ans:2,topicId:'wounds',topicTitle:'異物',source:'day4'},
+  {q:'跌傷腫脹，冷敷定熱敷？',opts:['熱敷','冷敷','交替','唔需要'],ans:1,topicId:'rice',topicTitle:'RICE',source:'day4'},
+  {q:'成人正常呼吸每分鐘幾次？',opts:['4-8次','8-12次','15-20次','20-30次'],ans:1,topicId:'drabc',topicTitle:'呼吸',source:'day4'},
+  {q:'兒童正常呼吸每分鐘幾次？',opts:['8-12次','12-20次','20-30次','30-60次'],ans:2,topicId:'infant',topicTitle:'兒童呼吸',source:'day4'},
+  {q:'嬰兒正常呼吸每分鐘幾次？',opts:['8-12次','20-30次','30-60次','60-80次'],ans:2,topicId:'infant',topicTitle:'嬰兒呼吸',source:'day4'},
+  {q:'被蛇咬後，可唔可以紮住傷處？',opts:['可以','唔可以','視乎蛇種','只限上肢'],ans:1,topicId:'snake',topicTitle:'蛇咬',source:'day4'},
+  {q:'高壓電保持幾多米距離？',opts:['5米','10米','20米','50米'],ans:2,topicId:'burns',topicTitle:'觸電',source:'day4'},
+  {q:'大發作性癲癇通常持續幾耐？',opts:['30秒','3-5分鐘','10分鐘','30分鐘'],ans:1,topicId:'seizure',topicTitle:'癲癇',source:'day4'},
+  {q:'處理中毒傷者，千萬唔好？',opts:['報警','催吐','保留容器','記錄時間'],ans:1,topicId:'poison',topicTitle:'中毒',source:'day4'},
+  {q:'低血糖急症傷者通常點樣？',opts:['面紅皮膚乾','臉色蒼白皮膚濕冷軟弱無力','高燒','嘔吐'],ans:1,topicId:'heart',topicTitle:'糖尿病',source:'day4'},
+  {q:'多人傷亡事件，救人優先次序根據？',opts:['年齡','病徵病狀清醒程度','先到先救','傷者要求'],ans:1,topicId:'aims',topicTitle:'分流',source:'day4'},
+  {q:'矛盾性呼吸（吸氣腹凹）代表咩骨折？',opts:['鎖骨','肋骨','脊椎','盆骨'],ans:1,topicId:'chest',topicTitle:'胸部創傷',source:'day4'},
+  {q:'敷料嘅主要作用？',opts:['止痛','防止細菌感染','吸收血液','保暖'],ans:1,topicId:'wounds',topicTitle:'敷料',source:'day4'},
+  {q:'前後扶持法唔適用於？',opts:['清醒傷者','呼吸困難傷者','腳傷傷者','手傷傷者'],ans:1,topicId:'handling',topicTitle:'搬運',source:'day4'},
+  {q:'自動體外除顫器 AED 用於？',opts:['心室纖維顫動','骨折','出血','燒傷'],ans:0,topicId:'adult_cpr',topicTitle:'AED',source:'day4'},
+  {q:'拍背（噎塞）位置？',opts:['腰部','兩肩胛骨中間','頸部','頭部'],ans:1,topicId:'adult_cpr',topicTitle:'噎塞',source:'day4'},
+  {q:'腦震盪英文叫？',opts:['Fracture','Concussion','Stroke','Seizure'],ans:1,topicId:'unconscious',topicTitle:'腦震盪',source:'day4'},
+  {q:'間接暴力骨折例子？',opts:['被車撞到腿','跌倒手撐地導致鎖骨斷','被人打手臂','重物壓腳'],ans:1,topicId:'fracture',topicTitle:'骨折',source:'day4'},
+  {q:'包紮原則：由？',opts:['上而下、外而內','下而上、內而外','左而右','隨意'],ans:1,topicId:'fracture',topicTitle:'包紮',source:'day4'},
+  {q:'衛生巾可以用嚟做咩急救用途？',opts:['固定骨折','做臨時敷料（吸血）','做三角巾','做夾板'],ans:1,topicId:'wounds',topicTitle:'臨時敷料',source:'day4'},
+  {q:'便利店（7-11）可以搵到？',opts:['AED','急救箱','氧氣瓶','擔架'],ans:1,topicId:'wounds',topicTitle:'資源',source:'day4'},
 ];
 EXTRA_QUESTIONS.forEach(q => ALL_QUESTIONS.push(q));
 
@@ -1626,6 +1711,75 @@ function renderGeminiHistory() {
       <div style="font-size:10px;color:var(--text2);margin-top:4px;">${new Date(g.importDate).toLocaleString('zh-HK')}</div>
     </div>`;
   }).join('');
+}
+
+// ===== RANDOM BANDAGE DRILL =====
+function randomBandageDrill() {
+  const idx = Math.floor(Math.random() * BANDAGE_SKILLS.length);
+  const b = BANDAGE_SKILLS[idx];
+  document.getElementById('bandage-list').classList.add('hidden');
+  document.getElementById('bandage-detail').classList.add('hidden');
+  const drill = document.getElementById('bandage-drill');
+  drill.classList.remove('hidden');
+
+  let html = `<button class="back-btn" onclick="document.getElementById('bandage-drill').classList.add('hidden');renderBandageList();">← 返回列表</button>`;
+  html += `<div class="card" style="border-color:var(--red);"><h3 style="color:var(--red);">考試模式：你抽到咗</h3>`;
+  html += `<div style="font-size:24px;font-weight:800;text-align:center;margin:12px 0;">${b.title}</div>`;
+  html += `<div style="font-size:13px;text-align:center;color:var(--text2);">你有約 2 分鐘</div></div>`;
+
+  // First sentence to say
+  html += `<div class="verbal-script"><strong>第一句講：</strong><br>「你好，我係急救員，我而家幫你處理${b.title.replace(/^[A-Z0-9]+ — /,'')}。如果痛請話俾我知。」</div>`;
+
+  // Pre-check
+  html += `<div class="card"><h3>做之前檢查</h3><div style="font-size:13px;">`;
+  html += `<div class="step-item"><button class="step-check" onclick="this.classList.toggle('checked');this.textContent=this.classList.contains('checked')?'✓':''">✓</button><div class="step-text">戴手套</div></div>`;
+  html += `<div class="step-item"><button class="step-check" onclick="this.classList.toggle('checked');this.textContent=this.classList.contains('checked')?'✓':''">✓</button><div class="step-text">準備敷料/繃帶</div></div>`;
+  html += `<div class="step-item"><button class="step-check" onclick="this.classList.toggle('checked');this.textContent=this.classList.contains('checked')?'✓':''">✓</button><div class="step-text">向傷者解釋</div></div>`;
+  html += `<div class="step-item"><button class="step-check" onclick="this.classList.toggle('checked');this.textContent=this.classList.contains('checked')?'✓':''">✓</button><div class="step-text">確認傷者姿勢（${b.lyingDown ? '要瞓低！' : '坐/企'}）</div></div>`;
+  html += `</div></div>`;
+
+  // Steps (hidden initially - exam mode)
+  html += `<div class="card"><h3>步驟</h3>`;
+  html += `<button class="btn btn-outline btn-sm" onclick="document.getElementById('drill-steps').classList.toggle('hidden')">顯示/隱藏步驟</button>`;
+  html += `<div id="drill-steps" class="hidden" style="margin-top:8px;">`;
+  b.steps.forEach((s, i) => {
+    html += `<div class="step-item"><button class="step-check" onclick="this.classList.toggle('checked');this.textContent=this.classList.contains('checked')?'✓':''">✓</button><div class="step-text"><strong>${i+1}.</strong> ${s}</div></div>`;
+  });
+  html += `</div></div>`;
+
+  // Post-check
+  html += `<div class="card" style="border-color:var(--amber);"><h3 style="color:var(--amber);">做完必補</h3><div style="font-size:13px;">`;
+  html += `<div style="padding:2px 0;">1. 檢查血液循環：按指甲 → 放開 → 2秒內回復</div>`;
+  html += `<div style="padding:2px 0;">2. 檢查感覺：「你手指有冇痺？」</div>`;
+  html += `<div style="padding:2px 0;">3. 檢查活動：「試下郁吓手指」</div>`;
+  html += `<div style="padding:2px 0;">4. 安慰傷者</div>`;
+  html += `<div style="padding:2px 0;">5. 安排送院 / 等救護車</div>`;
+  html += `</div></div>`;
+
+  // 考官救你 mode
+  html += `<div class="card" style="border-color:var(--green);"><h3 style="color:var(--green);">考官問「有冇要補充？」= 救你！</h3><div style="font-size:13px;">`;
+  html += `<div style="padding:2px 0;">檢查以下有冇漏：</div>`;
+  html += `<div style="padding:2px 0;color:var(--red);">- 有冇戴手套？</div>`;
+  html += `<div style="padding:2px 0;color:var(--red);">- 有冇檢查 CSM（循環/感覺/活動）？</div>`;
+  if(b.needsBroad) html += `<div style="padding:2px 0;color:var(--red);">- 有冇用橫闊帶？（呢題要！）</div>`;
+  html += `<div style="padding:2px 0;color:var(--amber);">- Knot 有冇打喺傷口上？（要打喺冇受傷嗰邊）</div>`;
+  html += `<div style="padding:2px 0;color:var(--amber);">- 有冇安慰傷者？</div>`;
+  html += `<div style="padding:2px 0;color:var(--amber);">- 有冇安排送院？</div>`;
+  html += `</div></div>`;
+
+  // Self-rating
+  const current = STATE.practicalRatings[b.id] || '';
+  html += `<div class="card"><h3>自我評分</h3>
+    <div class="rating-row">
+      <button class="rating-btn pass ${current==='pass'?'selected':''}" onclick="ratePractical('${b.id}','pass',this)">Pass</button>
+      <button class="rating-btn review ${current==='review'?'selected':''}" onclick="ratePractical('${b.id}','review',this)">需練</button>
+      <button class="rating-btn fail ${current==='fail'?'selected':''}" onclick="ratePractical('${b.id}','fail',this)">危險</button>
+    </div>
+  </div>`;
+
+  html += `<button class="btn btn-primary" onclick="randomBandageDrill()">再抽一題</button>`;
+  drill.innerHTML = html;
+  window.scrollTo(0,0);
 }
 
 // Init
